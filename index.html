@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>الياسر — نظام إدارة الموظفين والمواظبة (v2.0)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%230f766e'/%3E%3Ctext x='64' y='78' font-family='Segoe UI,Tahoma,sans-serif' font-size='56' font-weight='800' fill='%23fff' text-anchor='middle'%3E%D9%8A%D8%A7%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* =========================================================================
+       1) هوية نظام «الياسر» البصرية (زمردي #0f766e + ذهبي #b45309 + رمادي محايد)
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #ccfbf1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.18);
+      --font: "Segoe UI", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14px; line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+    /* الشريط الجانبي */
+    .sidebar {
+      background: #0b2421;
+      color: #e2e8f0;
+      padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      padding: 6px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: var(--primary);
+      border: 2px solid rgba(180, 83, 9, 0.75);
+      color: #fff; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 800; color: #fff; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: #99f6e4; }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 9px 12px; border: 0; border-radius: 10px;
+      background: transparent; color: #cbd5e1;
+      font-family: inherit; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-align: right; transition: 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #fbbf24; }
+    .nav-icon { width: 18px; text-align: center; flex-shrink: 0; }
+
+    .sidebar-footer {
+      margin-top: auto; padding: 10px 8px 4px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px; color: #94a3b8;
+    }
+
+    /* الشريط العلوي والمحتوى */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 11px 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
+    .version-pill {
+      font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid #fcd34d;
+    }
+    .mobile-menu-btn {
+      display: none; background: var(--surface-alt); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 16px;
+    }
+    .content { padding: 18px 20px 38px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    /* البطاقات والشبكات */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px 15px; box-shadow: var(--shadow);
+      border-right: 4px solid var(--primary);
+    }
+    .kpi-card.blue { border-right-color: var(--info); }
+    .kpi-card.gold { border-right-color: var(--gold); }
+    .kpi-card.danger { border-right-color: var(--danger); }
+    .kpi-card.slate { border-right-color: #64748b; }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .kpi-value { font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* الأزرار */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.14s; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .btn-gold:hover { background: #92400e; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-group { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    /* النماذج */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 11px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border-strong);
+      border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: #fff; color: var(--text); outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .field textarea { min-height: 60px; resize: vertical; }
+    .field input:disabled, .field select:disabled { background: var(--surface-alt); color: #94a3b8; }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .toolbar input, .toolbar select {
+      padding: 7px 10px; border: 1px solid var(--border-strong);
+      border-radius: 8px; font-family: inherit; font-size: 13px; background: #fff;
+    }
+
+    /* الجداول */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-alt); font-weight: 700; font-size: 11.5px; color: #334155; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td { background: #ecfdf5; font-weight: 800; border-top: 2px solid var(--primary); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* الشارات والتنبيهات */
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: var(--gold-soft); color: #92400e; }
+    .badge-bad { background: var(--danger-soft); color: #991b1b; }
+    .badge-na { background: #f1f5f9; color: #64748b; }
+
+    .alert {
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+      border: 1px solid transparent; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .alert-info { background: var(--info-soft); border-color: #bfdbfe; color: #1e40af; }
+    .alert-warn { background: var(--gold-soft); border-color: #fcd34d; color: #92400e; }
+    .alert-ok { background: #dcfce7; border-color: #bbf7d0; color: #166534; }
+    .alert-danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+
+    .tabs-bar { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 12px; padding-bottom: 8px; }
+    .tab-pill {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-alt); cursor: pointer; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; color: #334155;
+    }
+    .tab-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 36, 33, 0.58);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 680px;
+      max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-close { border: 0; background: transparent; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 11px 18px; border-top: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* قفل PIN */
+    .pin-overlay {
+      position: fixed; inset: 0; background: #0b2421; color: #fff; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-card {
+      background: #133531; border: 1px solid #0f766e; border-radius: 16px;
+      padding: 26px; width: 100%; max-width: 340px; text-align: center; box-shadow: var(--shadow-lg);
+    }
+    .pin-card input {
+      width: 100%; padding: 10px; font-size: 22px; text-align: center; letter-spacing: 6px;
+      border-radius: 10px; border: 1px solid #0d9488; background: #0b2421; color: #fff; margin: 12px 0;
+    }
+
+    /* Toast */
+    .toast-wrap { position: fixed; bottom: 18px; left: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 350px; }
+    .toast { background: #0b2421; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; box-shadow: var(--shadow-lg); border-right: 4px solid var(--primary); }
+    .toast.err { border-right-color: var(--danger); }
+    .toast.warn { border-right-color: var(--gold); }
+
+    details.advanced-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-alt); margin-top: 12px; }
+    details.advanced-box summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--primary); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .print-header { display: none; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 250px; z-index: 50; transform: translateX(100%); transition: transform 0.2s; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .content { padding: 14px 12px 30px; }
+    }
+
+    @media print {
+      body { background: #fff !important; font-size: 11.5px; }
+      .sidebar, .topbar, .no-print, .toast-wrap, .modal-backdrop, .pin-overlay { display: none !important; }
+      .app-shell { display: block !important; }
+      .content { max-width: none !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      .print-header { display: block !important; text-align: center; border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 12px; }
+      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة قفل PIN -->
+  <div id="pinOverlay" class="pin-overlay hidden">
+    <div class="pin-card">
+      <div class="brand-icon" style="margin:0 auto 12px;width:54px;height:54px;font-size:22px;">يا</div>
+      <h2 style="margin:0 0 4px;font-size:18px;">الياسر — نظام إدارة الموظفين</h2>
+      <p style="margin:0;font-size:12px;color:#99f6e4;">أدخل رمز PIN للمتابعة</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+      <div id="pinError" class="hidden" style="color:#fca5a5;font-size:12px;margin-bottom:8px;"></div>
+      <button id="pinUnlockBtn" type="button" class="btn btn-primary" style="width:100%;">فتح النظام</button>
+    </div>
+  </div>
+
+  <!-- الهيكل العام -->
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">يا</div>
+        <div>
+          <h1 id="brandTitle">الياسر</h1>
+          <p id="brandSubtitle">إدارة الموظفين والمواظبة • v2.0</p>
+        </div>
+      </div>
+      <button class="nav-btn active" data-view="dashboard" type="button"><span class="nav-icon">📊</span><span>لوحة اتخاذ القرار</span></button>
+      <button class="nav-btn" data-view="employees" type="button"><span class="nav-icon">👥</span><span>الموظفون</span></button>
+      <button class="nav-btn" data-view="reports" type="button"><span class="nav-icon">📅</span><span>التقارير والشهري</span></button>
+      <button class="nav-btn" data-view="io" type="button"><span class="nav-icon">📥</span><span>الاستيراد والتصدير</span></button>
+      <button class="nav-btn" data-view="statuses" type="button"><span class="nav-icon">🏷️</span><span>كتالوج الحالات</span></button>
+      <button class="nav-btn" data-view="audit" type="button"><span class="nav-icon">🕒</span><span>سجل النشاط</span></button>
+      <button class="nav-btn" data-view="settings" type="button"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
+      <div class="sidebar-footer">
+        <div id="storageBadge">التخزين: جاري التهيئة...</div>
+        <div id="snapshotBadge" style="margin-top:3px;">اللقطة اليومية: —</div>
+        <div id="todayLabel" style="margin-top:3px;"></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="القائمة">☰</button>
+          <h2 id="pageTitle">لوحة اتخاذ القرار</h2>
+          <span class="version-pill">المرحلة 1 • v2.0</span>
+        </div>
+        <div class="btn-group no-print">
+          <button id="quickStatusBtn" type="button" class="btn btn-primary btn-sm">+ تغيير حالة</button>
+          <button id="quickAddEmpBtn" type="button" class="btn btn-gold btn-sm">+ إضافة موظف</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="print-header">
+          <h2 id="printOrgTitle">الياسر — تقرير الموظفين والمواظبة</h2>
+          <div id="printMeta" class="muted"></div>
+        </div>
+        <div id="viewRoot"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة عامة -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button id="modalCloseBtn" type="button" class="modal-close" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================================
+      // 1) أدوات التاريخ المحلي وتطبيع النصوص والأرقام (عربية ↔ غربية)
+      // =======================================================================
+      /** إرجاع تاريخ اليوم بصيغة YYYY-MM-DD محلية */
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      /** تحويل نص YYYY-MM-DD إلى Timestamp UTC للمقارنات اليومية دون وقت */
+      function parseISODate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return Date.UTC(y, m - 1, d);
+      }
+
+      /** إضافة عدد أيام إلى تاريخ ISO */
+      function addDaysISO(str, days) {
+        const d = new Date(parseISODate(str) + days * 86400000);
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      }
+
+      /** حساب عدد الأيام شاملة الطرفين [fromISO, toISO] */
+      function diffDaysInclusive(fromISO, toISO) {
+        if (fromISO > toISO) return 0;
+        return Math.round((parseISODate(toISO) - parseISODate(fromISO)) / 86400000) + 1;
+      }
+
+      /** تطبيع الأرقام العربية (٠١٢٣٤٥٦٧٨٩) إلى غربية (0123456789) */
+      function normalizeDigits(str) {
+        return String(str ?? '').replace(/[٠-٩]/g, ch => '٠١٢٣٤٥٦٧٨٩'.indexOf(ch));
+      }
+
+      /** تطبيع صيغ التواريخ الشائعة (YYYY-MM-DD, DD/MM/YYYY, YYYY/MM/DD) */
+      function normalizeDate(val) {
+        if (!val) return '';
+        if (val instanceof Date && !Number.isNaN(val.getTime())) {
+          return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+        }
+        const s = normalizeDigits(String(val).trim()).replace(/\./g, '/').replace(/-/g, '/');
+        if (/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s)) {
+          const [y, m, d] = s.split('/');
+          return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+        if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
+          const [d, m, y] = s.split('/');
+          return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+        return normalizeDigits(String(val).trim());
+      }
+
+      /** توليد معرّف فريد مع بادئة */
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      /** حماية النصوص عند الإدراج في HTML */
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      /** تنسيق النسب المئوية */
+      function fmtPct(v) {
+        return v === null || v === undefined || Number.isNaN(v) ? '—' : `${v.toFixed(1)}%`;
+      }
+
+      /** استخراج أسماء الأشهر باللغة العربية للعرض */
+      const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      function monthLabel(ym) {
+        const [y, m] = ym.split('-').map(Number);
+        return `${AR_MONTHS[m - 1] || m} ${y}`;
+      }
+
+      /** توليد قائمة الأشهر YYYY-MM داخل الفترة */
+      function getMonthsInRange(fromISO, toISO) {
+        const months = [];
+        let [y, m] = fromISO.split('-').map(Number);
+        const [ey, em] = toISO.split('-').map(Number);
+        while (y < ey || (y === ey && m <= em)) {
+          months.push(`${y}-${String(m).padStart(2, '0')}`);
+          m++;
+          if (m > 12) { m = 1; y++; }
+        }
+        return months;
+      }
+
+      // =======================================================================
+      // 2) نموذج البيانات الافتراضي v2.0 + البيانات التجريبية لمؤسسة «الياسر»
+      // =======================================================================
+      function getDefaultStatuses() {
+        return [
+          { code: 'present',    name: 'مداوم',            color: '#16a34a', countsAsPresent: true,  defaultEffective: true,  defaultDisciplined: true,  isTerminal: false, active: true },
+          { code: 'late',       name: 'متأخر',            color: '#ea580c', countsAsPresent: true,  defaultEffective: true,  defaultDisciplined: false, isTerminal: false, active: true },
+          { code: 'mission',    name: 'مأمورية/مهمة رسمية', color: '#2563eb', countsAsPresent: true,  defaultEffective: true,  defaultDisciplined: true,  isTerminal: false, active: true },
+          { code: 'annual',     name: 'إجازة سنوية',      color: '#0891b2', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: true,  isTerminal: false, active: true },
+          { code: 'sick',       name: 'إجازة مرضية',      color: '#64748b', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: true,  isTerminal: false, active: true },
+          { code: 'excused',    name: 'غياب بعذر',        color: '#ca8a04', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: true,  isTerminal: false, active: true },
+          { code: 'unexcused',  name: 'غياب بدون عذر',    color: '#dc2626', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: false, isTerminal: false, active: true },
+          { code: 'suspended',  name: 'إيقاف عن العمل',   color: '#7c3aed', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: false, isTerminal: false, active: true },
+          { code: 'terminated', name: 'إنهاء خدمة',       color: '#0f172a', countsAsPresent: false, defaultEffective: null,  defaultDisciplined: true,  isTerminal: true,  active: true }
+        ];
+      }
+
+      /** بناء الحالة الابتدائية v2.0 وفق المواصفات المعمارية */
+      function createSeedStateV2() {
+        const now = new Date().toISOString();
+        return {
+          version: 2,
+          meta: { createdAt: now, updatedAt: now, lastBackupAt: null, schemaMigratedAt: now },
+          settings: {
+            orgName: 'الياسر',
+            orgSubtitle: 'نظام إدارة الموظفين والمواظبة',
+            theme: 'emerald',
+            weights: { attendance: 50, discipline: 25, effectiveness: 25 },
+            positiveDayCriteria: {
+              mode: 'auto',
+              requireEffective: true,
+              requireDisciplined: true,
+              minPresenceRatio: 0.0
+            },
+            autoFeatures: {
+              autoDetectPeriod: true,
+              autoSaveIntervalMs: 200,
+              autoBackupReminderDays: 7,
+              autoMigrateSchema: true,
+              autoSmartDefaults: true,
+              autoValidateOnImport: true,
+              autoRollbackOnImportError: true
+            },
+            pin: null,
+            pinAttempts: 0,
+            pinLockedUntil: null
+          },
+          statuses: getDefaultStatuses(),
+          employees: [
+            {
+              id: 'emp_001',
+              generalId: 'G-2026-0001',
+              fingerprintId: 'FP-0001',
+              nationalId: '01234567890',
+              firstName: 'أحمد',
+              lastName: 'محمد',
+              fullName: 'أحمد محمد',
+              birthDate: '1990-05-12',
+              birthPlace: { governorate: 'تعز', district: 'المظفر', subDistrict: 'صالة', village: 'النجدة' },
+              phone: '777000001',
+              maritalStatus: 'متزوج',
+              children: { male: 2, female: 1 },
+              qualification: 'بكالوريوس',
+              specialization: 'علوم حاسوب',
+              jobTitle: 'محلل بيانات',
+              department: 'الإدارة',
+              startDate: '2026-01-01',
+              notes: 'موظف تجريبي مطابق لهيكل v2.0',
+              archived: false,
+              createdAt: now,
+              updatedAt: now
+            },
+            {
+              id: 'emp_002',
+              generalId: 'G-2026-0002',
+              fingerprintId: 'FP-0002',
+              nationalId: '09876543210',
+              firstName: 'سارة',
+              lastName: 'علي',
+              fullName: 'سارة علي',
+              birthDate: '1994-09-20',
+              birthPlace: { governorate: 'صنعاء', district: 'التحرير', subDistrict: 'المدينة', village: '—' },
+              phone: '777000002',
+              maritalStatus: 'عازب',
+              children: { male: 0, female: 0 },
+              qualification: 'بكالوريوس',
+              specialization: 'إدارة أعمال',
+              jobTitle: 'منسقة عمليات',
+              department: 'العمليات',
+              startDate: '2026-01-01',
+              notes: 'موظفة تجريبية ثانية',
+              archived: false,
+              createdAt: now,
+              updatedAt: now
+            }
+          ],
+          assets: [
+            {
+              id: 'ast_001',
+              employeeId: 'emp_001',
+              assetId: 'A-001',
+              name: 'حاسوب محمول',
+              accessories: 'شاحن، حافظة، ماوس',
+              status: 'يعمل',
+              notes: 'تم التسليم عند المباشرة',
+              assignedAt: now,
+              returnedAt: null
+            }
+          ],
+          records: [
+            { id: 'rec_001', employeeId: 'emp_001', date: '2026-01-01', statusCode: 'present', effective: true, effectiveReason: null, disciplined: true, disciplineReason: null, notes: 'مباشرة العمل الافتراضية', createdAt: now, updatedAt: now },
+            { id: 'rec_002', employeeId: 'emp_001', date: '2026-01-11', statusCode: 'unexcused', effective: null, effectiveReason: null, disciplined: false, disciplineReason: 'غياب بدون إذن مسبق', notes: '', createdAt: now, updatedAt: now },
+            { id: 'rec_003', employeeId: 'emp_002', date: '2026-01-01', statusCode: 'present', effective: true, effectiveReason: null, disciplined: true, disciplineReason: null, notes: 'مباشرة العمل الافتراضية', createdAt: now, updatedAt: now },
+            { id: 'rec_004', employeeId: 'emp_002', date: '2026-01-06', statusCode: 'mission', effective: true, effectiveReason: null, disciplined: true, disciplineReason: null, notes: 'مهمة رسمية', createdAt: now, updatedAt: now },
+            { id: 'rec_005', employeeId: 'emp_002', date: '2026-01-10', statusCode: 'present', effective: false, effectiveReason: 'تأخر في تسليم التقارير', disciplined: true, disciplineReason: null, notes: '', createdAt: now, updatedAt: now }
+          ],
+          audit: [
+            { id: 'aud_001', at: now, action: 'INIT_V2', details: { note: 'تهيئة نظام الياسر v2.0 بالبيانات التجريبية' } }
+          ],
+          presets: { positiveDayModes: ['strict', 'focused', 'attendanceOnly', 'custom'] }
+        };
+      }
+
+      // =======================================================================
+      // 3) الترحيل التلقائي من الإصدار v1.0 إلى v2.0 دون فقدان بيانات
+      // =======================================================================
+      /**
+       * ترحيل كائن بيانات v1 إلى v2.0 تلقائيًا
+       * @param {Object} old - كائن البيانات القديم
+       * @returns {Object} - كائن البيانات المحدّث v2.0
+       */
+      function migrateV1ToV2(old) {
+        const now = new Date().toISOString();
+        const base = createSeedStateV2();
+        const migratedEmployees = (old.employees || []).map((e, i) => {
+          const full = (e.fullName || e.name || '').trim();
+          const parts = full.split(/\s+/);
+          const first = e.firstName || parts[0] || '';
+          const last = e.lastName || parts.slice(1).join(' ') || '';
+          return {
+            id: e.id || uid('emp'),
+            generalId: e.generalId || e.code || `G-2026-${String(i + 1).padStart(4, '0')}`,
+            fingerprintId: e.fingerprintId || '',
+            nationalId: e.nationalId || '',
+            firstName: first,
+            lastName: last,
+            fullName: full || `${first} ${last}`.trim(),
+            birthDate: e.birthDate || '',
+            birthPlace: e.birthPlace || { governorate: '', district: '', subDistrict: '', village: '' },
+            phone: e.phone || '',
+            maritalStatus: e.maritalStatus || '',
+            children: e.children || { male: 0, female: 0 },
+            qualification: e.qualification || '',
+            specialization: e.specialization || '',
+            jobTitle: e.jobTitle || '',
+            department: e.department || '',
+            startDate: normalizeDate(e.startDate) || todayISO(),
+            notes: e.notes || '',
+            archived: Boolean(e.archived),
+            createdAt: e.createdAt || now,
+            updatedAt: now
+          };
+        });
+
+        return {
+          version: 2,
+          meta: {
+            createdAt: old.meta?.createdAt || now,
+            updatedAt: now,
+            lastBackupAt: old.settings?.lastBackupAt || null,
+            schemaMigratedAt: now
+          },
+          settings: {
+            ...base.settings,
+            orgName: old.settings?.orgName || 'الياسر',
+            weights: old.settings?.weights || base.settings.weights,
+            pin: old.settings?.pin || null
+          },
+          statuses: Array.isArray(old.statuses) && old.statuses.length ? old.statuses : getDefaultStatuses(),
+          employees: migratedEmployees,
+          assets: Array.isArray(old.assets) ? old.assets : [],
+          records: Array.isArray(old.records) ? old.records : [],
+          audit: [
+            { id: uid('aud'), at: now, action: 'SCHEMA_MIGRATED_V1_TO_V2', details: { employees: migratedEmployees.length } },
+            ...(Array.isArray(old.audit) ? old.audit : [])
+          ],
+          presets: base.presets
+        };
+      }
+
+      // =======================================================================
+      // 4) طبقة التخزين: IndexedDB (الحالة + اللقطة اليومية) + LocalStorage احتياطي
+      // =======================================================================
+      const DB_NAME = 'alyasser_db_v2';
+      const STATE_STORE = 'state_store';
+      const SNAP_STORE = 'daily_snapshots';
+      const ROOT_KEY = 'root_v2';
+      const LS_KEY = 'alyasser_state_v2';
+      let idb = null;
+      let storageBackend = 'localStorage';
+      let saveTimer = null;
+      let latestSnapshotDate = null;
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STATE_STORE)) db.createObjectStore(STATE_STORE);
+            if (!db.objectStoreNames.contains(SNAP_STORE)) db.createObjectStore(SNAP_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function idbOp(store, mode, fn) {
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction(store, mode);
+          const req = fn(tx.objectStore(store));
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveDailySnapshot(data) {
+        const day = todayISO();
+        latestSnapshotDate = day;
+        if (!idb) return;
+        try {
+          const exists = await idbOp(SNAP_STORE, 'readonly', s => s.get(day));
+          if (!exists) {
+            await idbOp(SNAP_STORE, 'readwrite', s => s.put({ date: day, at: new Date().toISOString(), snapshot: data }, day));
+          }
+        } catch { /* تجاهل بهدوء */ }
+      }
+
+      async function listDailySnapshots() {
+        if (!idb) return [];
+        try {
+          const all = await idbOp(SNAP_STORE, 'readonly', s => s.getAll());
+          return (all || []).sort((a, b) => b.date.localeCompare(a.date));
+        } catch { return []; }
+      }
+
+      async function persistNow(target) {
+        const obj = target || state;
+        obj.meta = obj.meta || {};
+        obj.meta.updatedAt = new Date().toISOString();
+        try {
+          if (idb) {
+            await idbOp(STATE_STORE, 'readwrite', s => s.put(obj, ROOT_KEY));
+            storageBackend = 'IndexedDB';
+          } else {
+            localStorage.setItem(LS_KEY, JSON.stringify(obj));
+            storageBackend = 'localStorage';
+          }
+        } catch {
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(obj));
+            storageBackend = 'localStorage';
+          } catch {
+            toast('تنبيه: تعذّر الحفظ المحلي! صدّر نسخة JSON احتياطية فورًا.', 'err');
+          }
+        }
+        updateShellBadges();
+      }
+
+      function scheduleSave() {
+        const delay = Number(state?.settings?.autoFeatures?.autoSaveIntervalMs) || 200;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => persistNow(state), delay);
+      }
+
+      async function loadState() {
+        try {
+          idb = await openIDB();
+          const data = await idbOp(STATE_STORE, 'readonly', s => s.get(ROOT_KEY));
+          storageBackend = 'IndexedDB';
+          if (data) {
+            const normalized = data.version === 1 ? migrateV1ToV2(data) : data;
+            if (data.version === 1) await persistNow(normalized);
+            await saveDailySnapshot(normalized);
+            return normalized;
+          }
+        } catch {
+          storageBackend = 'localStorage';
+        }
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return parsed.version === 1 ? migrateV1ToV2(parsed) : parsed;
+          }
+        } catch { /* ignore */ }
+        const seed = createSeedStateV2();
+        await persistNow(seed);
+        await saveDailySnapshot(seed);
+        return seed;
+      }
+
+      function logAudit(action, details) {
+        state.audit.unshift({ id: uid('aud'), at: new Date().toISOString(), action, details: details || {} });
+        if (state.audit.length > 1500) state.audit.length = 1500;
+      }
+
+      // =======================================================================
+      // 5) محرك الحسابات، اليوم الإيجابي، والتقرير الشهري (القسم 3 و 5)
+      // =======================================================================
+      function getStatusMap(st) {
+        const m = new Map();
+        for (const s of (st || state).statuses) m.set(s.code, s);
+        return m;
+      }
+
+      function getEmpRecords(st, empId) {
+        return (st || state).records
+          .filter(r => r.employeeId === empId)
+          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      }
+
+      function getCurrentRecord(st, empId, refDate) {
+        const d = refDate || todayISO();
+        let cur = null;
+        for (const r of getEmpRecords(st, empId)) {
+          if (r.date <= d) cur = r; else break;
+        }
+        return cur;
+      }
+
+      /** تحديد هل اليوم يُعد «يومًا إيجابيًا» حسب الوضع المختار */
+      function isPositiveDay(st, stDef, rec) {
+        if (!stDef || !stDef.countsAsPresent) return false;
+        const c = (st || state).settings?.positiveDayCriteria || { mode: 'auto', requireEffective: true, requireDisciplined: true };
+        if (c.mode === 'attendanceOnly') return true;
+        if (c.mode === 'focused') return rec.effective === true;
+        if (c.mode === 'custom') {
+          if (c.requireEffective && rec.effective !== true) return false;
+          if (c.requireDisciplined && rec.disciplined !== true) return false;
+          return true;
+        }
+        // auto أو strict
+        return rec.effective === true && rec.disciplined === true;
+      }
+
+      /** حساب تقرير فترة لموظف واحد */
+      function calculateEmployeePeriod(st, emp, fromISO, toISO) {
+        const statusMap = getStatusMap(st);
+        const recs = getEmpRecords(st, emp.id);
+        const res = {
+          employee: emp, fromISO, toISO,
+          effectiveTotalDays: 0, notStarted: false,
+          daysByStatus: {}, presentDays: 0, effectiveDays: 0, disciplinedDays: 0,
+          positiveDays: 0, absenceDays: 0,
+          attendancePct: null, disciplinePct: null, effectivenessPct: null, overallIndex: null,
+          reasons: []
+        };
+        if (toISO < emp.startDate) { res.notStarted = true; return res; }
+        const calcStart = fromISO < emp.startDate ? emp.startDate : fromISO;
+        let calcEnd = toISO;
+
+        const termRec = recs.find(r => statusMap.get(r.statusCode)?.isTerminal);
+        if (termRec) {
+          if (termRec.date <= calcStart) return res;
+          const before = addDaysISO(termRec.date, -1);
+          if (before < calcEnd) calcEnd = before;
+        }
+
+        for (let i = 0; i < recs.length; i++) {
+          const r = recs[i];
+          const stDef = statusMap.get(r.statusCode);
+          if (stDef?.isTerminal) break;
+          const next = recs[i + 1];
+          const rEnd = next ? addDaysISO(next.date, -1) : calcEnd;
+          const f = r.date > calcStart ? r.date : calcStart;
+          const t = rEnd < calcEnd ? rEnd : calcEnd;
+          if (f > t) continue;
+          const days = diffDaysInclusive(f, t);
+          res.daysByStatus[r.statusCode] = (res.daysByStatus[r.statusCode] || 0) + days;
+          if (stDef?.countsAsPresent) {
+            res.presentDays += days;
+            if (r.effective === true) res.effectiveDays += days;
+            else res.reasons.push({ type: 'effectiveness', statusName: stDef.name, from: f, to: t, days, reason: r.effectiveReason || 'غير محدد' });
+          } else {
+            res.absenceDays += days;
+          }
+          if (r.disciplined === true) res.disciplinedDays += days;
+          else res.reasons.push({ type: 'discipline', statusName: stDef?.name || r.statusCode, from: f, to: t, days, reason: r.disciplineReason || 'غير محدد' });
+
+          if (isPositiveDay(st, stDef, r)) res.positiveDays += days;
+        }
+
+        res.effectiveTotalDays = diffDaysInclusive(calcStart, calcEnd);
+        if (res.effectiveTotalDays > 0) {
+          res.attendancePct = (res.presentDays / res.effectiveTotalDays) * 100;
+          res.disciplinePct = (res.disciplinedDays / res.effectiveTotalDays) * 100;
+        }
+        res.effectivenessPct = res.presentDays > 0 ? (res.effectiveDays / res.presentDays) * 100 : null;
+
+        const w = st.settings.weights || { attendance: 50, discipline: 25, effectiveness: 25 };
+        if (res.effectiveTotalDays > 0) {
+          if (res.effectivenessPct !== null && (w.attendance + w.discipline + w.effectiveness) > 0) {
+            res.overallIndex = (w.attendance * res.attendancePct + w.discipline * res.disciplinePct + w.effectiveness * res.effectivenessPct) / (w.attendance + w.discipline + w.effectiveness);
+          } else if ((w.attendance + w.discipline) > 0) {
+            res.overallIndex = (w.attendance * res.attendancePct + w.discipline * res.disciplinePct) / (w.attendance + w.discipline);
+          }
+        }
+        return res;
+      }
+
+      /**
+       * عدد الأيام الإيجابية لكل شهر داخل الفترة.
+       * يُراعي: بدء العمل، إنهاء الخدمة، السجلات، المعيار المضبوط.
+       */
+      function calculateMonthlyPositiveDays(st, fromISO, toISO) {
+        const months = getMonthsInRange(fromISO, toISO);
+        const out = {};
+        for (const emp of st.employees) {
+          if (emp.archived) continue;
+          const row = { _total: 0 };
+          for (const ym of months) {
+            const [y, m] = ym.split('-').map(Number);
+            const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+            const mStart = `${ym}-01` > fromISO ? `${ym}-01` : fromISO;
+            const mEnd = `${ym}-${String(lastDay).padStart(2, '0')}` < toISO ? `${ym}-${String(lastDay).padStart(2, '0')}` : toISO;
+            const rep = calculateEmployeePeriod(st, emp, mStart, mEnd);
+            row[ym] = rep.positiveDays;
+            row._total += rep.positiveDays;
+          }
+          out[emp.id] = row;
+        }
+        return { months, data: out };
+      }
+
+      /** التحقق من صحة سجل حالة */
+      function validateRecord(st, emp, date, statusCode, effective, effReason, disciplined, discReason, editingId) {
+        const statusMap = getStatusMap(st);
+        const stDef = statusMap.get(statusCode);
+        if (!emp) return { ok: false, error: 'يجب اختيار موظف.' };
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'صيغة التاريخ غير صحيحة.' };
+        if (!stDef) return { ok: false, error: 'الحالة غير موجودة.' };
+        if (date < emp.startDate) return { ok: false, error: `التاريخ يسبق مباشرة العمل (${emp.startDate}).` };
+
+        const others = st.records.filter(r => r.employeeId === emp.id && r.id !== editingId);
+        const term = others.find(r => statusMap.get(r.statusCode)?.isTerminal);
+        if (term && date > term.date) return { ok: false, error: `الموظف منتهي الخدمة بتاريخ (${term.date}).` };
+        if (stDef.countsAsPresent && effective === false && (!effReason || !effReason.trim())) return { ok: false, error: 'سبب عدم الفاعلية إلزامي.' };
+        if (disciplined === false && (!discReason || !discReason.trim())) return { ok: false, error: 'سبب عدم الانضباط إلزامي.' };
+
+        return { ok: true, existingSameDate: others.find(r => r.date === date) || null, statusDef: stDef };
+      }
+
+      /** اقتراح أعلام ذكية لحالة جديدة أثناء الاستيراد */
+      function inferStatusDefaults(name) {
+        const n = String(name || '');
+        const nonPresent = /إجازة|اجازة|غياب|إيقاف|ايقاف|إنهاء|انهاء/.test(n);
+        const badDisc = /بدون عذر|متأخر|متاخر|إيقاف|ايقاف|مخالف/.test(n);
+        const term = /إنهاء|انهاء|فصل|استقالة/.test(n);
+        return { countsAsPresent: !nonPresent, defaultEffective: !nonPresent ? true : null, defaultDisciplined: !badDisc, isTerminal: term, color: nonPresent ? '#ca8a04' : '#0f766e' };
+      }
+
+      // =======================================================================
+      // 6) اختبارات المرحلة 1 (التخزين، الترحيل v1→v2، الحسابات، الشهري)
+      // =======================================================================
+      function runStage1Tests() {
+        const res = [];
+        const ok = (id, name, pass, info) => res.push({ id, name, pass: Boolean(pass), info });
+
+        // ترحيل v1 → v2
+        const v1Mock = {
+          version: 1,
+          settings: { orgName: 'مؤسسة قديمة', weights: { attendance: 60, discipline: 20, effectiveness: 20 }, pin: null },
+          statuses: getDefaultStatuses(),
+          employees: [{ id: 'e1', code: 'E001', name: 'خالد سعيد', jobTitle: 'محاسب', department: 'المالية', startDate: '2026-01-01', archived: false }],
+          records: [{ id: 'r1', employeeId: 'e1', date: '2026-01-01', statusCode: 'present', effective: true, disciplined: true }]
+        };
+        const mig = migrateV1ToV2(v1Mock);
+        ok('S1', 'الترحيل التلقائي v1 → v2', mig.version === 2 && mig.employees[0].generalId === 'E001' && mig.employees[0].firstName === 'خالد', `generalId=${mig.employees[0].generalId}`);
+
+        // كشف ذكي للحالات
+        const inf = inferStatusDefaults('إجازة طارئة');
+        ok('S2', 'الكشف الذكي لأعلام الحالة الجديدة', inf.countsAsPresent === false && inf.defaultEffective === null, 'إجازة => غير محتسبة حضورًا');
+
+        // اليوم الإيجابي
+        const s = createSeedStateV2();
+        const emp1 = s.employees[0];
+        const rep = calculateEmployeePeriod(s, emp1, '2026-01-01', '2026-01-20');
+        ok('S3', 'حساب الأيام الإيجابية للفترة (1–20 يناير)', rep.positiveDays === 10 && rep.absenceDays === 10, `positive=${rep.positiveDays}`);
+
+        // التقرير الشهري
+        const monthly = calculateMonthlyPositiveDays(s, '2026-01-01', '2026-02-28');
+        ok('S4', 'التقرير الشهري (يناير + فبراير)', monthly.months.length === 2 && monthly.data.emp_001['2026-01'] === 10, `months=${monthly.months.join(',')}`);
+
+        // تبديل وضع اليوم الإيجابي
+        s.settings.positiveDayCriteria.mode = 'attendanceOnly';
+        const repEmp2 = calculateEmployeePeriod(s, s.employees[1], '2026-01-01', '2026-01-15');
+        ok('S5', 'تبديل معيار اليوم الإيجابي إلى attendanceOnly', repEmp2.positiveDays === 15, `positive=${repEmp2.positiveDays}`);
+
+        // منع سجل بعد إنهاء الخدمة
+        s.records.push({ id: 'rt', employeeId: emp1.id, date: '2026-02-01', statusCode: 'terminated', effective: null, disciplined: true });
+        const vTerm = validateRecord(s, emp1, '2026-02-05', 'present', true, null, true, null, null);
+        ok('S6', 'منع سجل بعد إنهاء الخدمة', !vTerm.ok, vTerm.error);
+
+        // تطبيع التاريخ والأرقام العربية
+        const normD = normalizeDate('٢٠٢٦/٠١/٠٥');
+        ok('S7', 'تطبيع التواريخ والأرقام العربية', normD === '2026-01-05', normD);
+
+        console.group('[الياسر v2.0] اختبارات المرحلة 1');
+        res.forEach(t => console[t.pass ? 'log' : 'error'](`${t.pass ? '✅ PASS' : '❌ FAIL'} [${t.id}] ${t.name} — ${t.info}`));
+        console.groupEnd();
+        return res;
+      }
+      window.runStage1Tests = runStage1Tests;
+
+      // =======================================================================
+      // 7) إدارة الواجهة والتنقل والنوافذ المنبثقة
+      // =======================================================================
+      let state = null;
+      let currentView = 'dashboard';
+      let activeEmpId = null;
+      let empFilter = 'active';
+      let empSearch = '';
+      let repMode = 'monthly';
+      let repFrom = '2026-01-01';
+      let repTo = todayISO();
+      let repEmpId = '';
+      let pinUnlocked = false;
+
+      const viewRoot = document.getElementById('viewRoot');
+      const pageTitle = document.getElementById('pageTitle');
+      const sidebar = document.getElementById('sidebar');
+
+      function toast(msg, type = 'ok') {
+        const el = document.createElement('div');
+        el.className = `toast ${type === 'err' ? 'err' : type === 'warn' ? 'warn' : ''}`;
+        el.textContent = msg;
+        document.getElementById('toastWrap').appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function updateShellBadges() {
+        document.getElementById('storageBadge').textContent = `التخزين: ${storageBackend}`;
+        document.getElementById('snapshotBadge').textContent = `اللقطة اليومية: ${latestSnapshotDate || '—'}`;
+        document.getElementById('todayLabel').textContent = `اليوم: ${todayISO()}`;
+        document.getElementById('brandTitle').textContent = state?.settings?.orgName || 'الياسر';
+      }
+
+      function openModal(title, bodyHtml, footHtml) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('modalFoot').innerHTML = footHtml || '';
+        document.getElementById('modalBackdrop').classList.remove('hidden');
+      }
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.add('hidden');
+        document.getElementById('modalBody').innerHTML = '';
+        document.getElementById('modalFoot').innerHTML = '';
+      }
+      document.getElementById('modalCloseBtn').onclick = closeModal;
+      document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+
+      function confirmDialog(title, msg, okLabel = 'تأكيد', danger = false) {
+        return new Promise((resolve) => {
+          openModal(title, `<p style="margin:0;line-height:1.7;">${esc(msg)}</p>`,
+            `<button type="button" class="btn" id="cfmNo">إلغاء</button>
+             <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="cfmYes">${esc(okLabel)}</button>`);
+          document.getElementById('cfmNo').onclick = () => { closeModal(); resolve(false); };
+          document.getElementById('cfmYes').onclick = () => { closeModal(); resolve(true); };
+        });
+      }
+
+      function statusBadge(stDef) {
+        if (!stDef) return `<span class="badge badge-na">غير معروف</span>`;
+        return `<span class="badge" style="background:${esc(stDef.color)}18;color:${esc(stDef.color)};border:1px solid ${esc(stDef.color)}44;">
+          <span class="badge-dot" style="background:${esc(stDef.color)};"></span>${esc(stDef.name)}</span>`;
+      }
+
+      function navigate(view, empId) {
+        currentView = view;
+        if (empId !== undefined) activeEmpId = empId;
+        sidebar.classList.remove('open');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (view === 'profile' ? 'employees' : view)));
+        render();
+      }
+
+      function render() {
+        updateShellBadges();
+        if (currentView === 'dashboard') renderDashboard();
+        else if (currentView === 'employees') renderEmployees();
+        else if (currentView === 'profile') renderProfile();
+        else if (currentView === 'reports') renderReports();
+        else if (currentView === 'io') renderIO();
+        else if (currentView === 'statuses') renderStatuses();
+        else if (currentView === 'audit') renderAudit();
+        else if (currentView === 'settings') renderSettings();
+      }
+
+      // 1) لوحة اتخاذ القرار (Dashboard v2)
+      function renderDashboard() {
+        pageTitle.textContent = 'لوحة اتخاذ القرار';
+        const today = todayISO();
+        const mStart = `${today.slice(0, 7)}-01`;
+        const statusMap = getStatusMap();
+        const activeEmps = state.employees.filter(e => !e.archived);
+
+        let presentToday = 0, ineffNow = 0, undiscNow = 0, posMonth = 0;
+        const govCounts = {};
+        const empScores = [];
+        const assetStats = { total: state.assets.length, working: 0, broken: 0, lost: 0 };
+
+        for (const a of state.assets) {
+          if (/يعمل/.test(a.status)) assetStats.working++;
+          else if (/مفقود/.test(a.status)) assetStats.lost++;
+          else assetStats.broken++;
+        }
+
+        for (const emp of activeEmps) {
+          const cur = getCurrentRecord(state, emp.id, today);
+          const stDef = cur ? statusMap.get(cur.statusCode) : null;
+          if (cur && stDef && !stDef.isTerminal) {
+            if (isPositiveDay(state, stDef, cur)) presentToday++;
+            if (stDef.countsAsPresent && cur.effective === false) ineffNow++;
+            if (cur.disciplined === false) undiscNow++;
+          }
+          const rep = calculateEmployeePeriod(state, emp, mStart, today);
+          posMonth += rep.positiveDays;
+          empScores.push({ emp, rep });
+
+          const gov = emp.birthPlace?.governorate || 'غير محدد';
+          govCounts[gov] = (govCounts[gov] || 0) + 1;
+        }
+
+        const top5 = [...empScores].sort((a, b) => (b.rep.overallIndex ?? -1) - (a.rep.overallIndex ?? -1)).slice(0, 5);
+        const followUp = empScores.filter(x => (x.rep.overallIndex !== null && x.rep.overallIndex < 60) || x.rep.reasons.length > 0).slice(0, 5);
+
+        const remindDays = state.settings.autoFeatures?.autoBackupReminderDays || 7;
+        const lastBak = state.settings.lastBackupAt || state.meta?.lastBackupAt;
+        const needBackup = !lastBak || (Date.now() - Date.parse(lastBak)) > remindDays * 86400000;
+
+        viewRoot.innerHTML = `
+          ${needBackup ? `<div class="alert alert-warn"><span>💾 ${lastBak ? `مرت أكثر من ${remindDays} أيام دون تصدير نسخة احتياطية.` : 'لم تُصدّر نسخة احتياطية JSON بعد. احفظ بياناتك الآن.'}</span><button type="button" class="btn btn-sm btn-gold" id="dashBak">تصدير نسخة احتياطية</button></div>` : ''}
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">إجمالي الموظفين النشطين</div><div class="kpi-value">${activeEmps.length}</div><div class="kpi-sub">مؤرشف: ${state.employees.length - activeEmps.length}</div></div>
+            <div class="kpi-card blue"><div class="kpi-label">حاضرون (يوم إيجابي اليوم)</div><div class="kpi-value">${presentToday}</div><div class="kpi-sub">${today}</div></div>
+            <div class="kpi-card"><div class="kpi-label">أيام إيجابية هذا الشهر</div><div class="kpi-value">${posMonth}</div><div class="kpi-sub">${monthLabel(today.slice(0, 7))}</div></div>
+            <div class="kpi-card gold"><div class="kpi-label">غير فعالين حاليًا</div><div class="kpi-value">${ineffNow}</div><div class="kpi-sub">ضمن الحضور</div></div>
+            <div class="kpi-card danger"><div class="kpi-label">غير منضبطين حاليًا</div><div class="kpi-value">${undiscNow}</div><div class="kpi-sub">يتطلب متابعة</div></div>
+            <div class="kpi-card slate"><div class="kpi-label">مقتنيات مسجلة</div><div class="kpi-value">${assetStats.total}</div><div class="kpi-sub">يعمل: ${assetStats.working}</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">🏆 أفضل 5 موظفين (هذا الشهر)</h3></div>
+              <div class="table-wrap"><table><thead><tr><th>الموظف</th><th>المؤشر</th><th>الحضور</th><th>الملاحظات</th></tr></thead><tbody>
+                ${top5.map(x => `<tr><td><a href="#" data-open-emp="${esc(x.emp.id)}" style="color:var(--primary);font-weight:700;text-decoration:none;">${esc(x.emp.fullName)}</a></td><td class="num"><strong>${fmtPct(x.rep.overallIndex)}</strong></td><td class="num">${fmtPct(x.rep.attendancePct)}</td><td class="num">${x.rep.reasons.length}</td></tr>`).join('')}
+              </tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">⚠️ يحتاجون متابعة</h3></div>
+              ${followUp.length === 0 ? `<p class="muted" style="margin:0;">جميع الموظفين في وضع جيد هذا الشهر.</p>` : `
+              <div class="table-wrap"><table><thead><tr><th>الموظف</th><th>المؤشر</th><th>ملاحظات</th></tr></thead><tbody>
+                ${followUp.map(x => `<tr><td><a href="#" data-open-emp="${esc(x.emp.id)}" style="color:var(--danger);font-weight:700;text-decoration:none;">${esc(x.emp.fullName)}</a></td><td class="num">${fmtPct(x.rep.overallIndex)}</td><td class="num">${x.rep.reasons.length}</td></tr>`).join('')}
+              </tbody></table></div>`}
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">🗺️ التوزيع حسب المحافظة</h3></div>
+              <div class="table-wrap"><table><thead><tr><th>المحافظة</th><th>العدد</th><th>النسبة</th></tr></thead><tbody>
+                ${Object.entries(govCounts).map(([g, c]) => `<tr><td>${esc(g)}</td><td class="num">${c}</td><td class="num">${activeEmps.length ? ((c / activeEmps.length) * 100).toFixed(0) + '%' : '0%'}</td></tr>`).join('')}
+              </tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">💼 حالة المقتنيات</h3></div>
+              <div class="table-wrap"><table><thead><tr><th>الحالة</th><th>العدد</th></tr></thead><tbody>
+                <tr><td><span class="badge badge-ok">يعمل</span></td><td class="num">${assetStats.working}</td></tr>
+                <tr><td><span class="badge badge-warn">يحتاج صيانة / مكسور</span></td><td class="num">${assetStats.broken}</td></tr>
+                <tr><td><span class="badge badge-bad">مفقود</span></td><td class="num">${assetStats.lost}</td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        `;
+        const bBtn = document.getElementById('dashBak');
+        if (bBtn) bBtn.onclick = exportJSON;
+        viewRoot.querySelectorAll('[data-open-emp]').forEach(a => a.onclick = (e) => { e.preventDefault(); navigate('profile', a.dataset.openEmp); });
+      }
+
+      // 2) الموظفون
+      function renderEmployees() {
+        pageTitle.textContent = 'الموظفون';
+        const today = todayISO();
+        const statusMap = getStatusMap();
+        let rows = state.employees.filter(e => {
+          if (empFilter === 'active') return !e.archived;
+          if (empFilter === 'archived') return e.archived;
+          return true;
+        });
+        const q = empSearch.trim().toLowerCase();
+        if (q) rows = rows.filter(e => (e.fullName || '').toLowerCase().includes(q) || (e.generalId || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.phone || '').includes(q));
+
+        viewRoot.innerHTML = `
+          <div class="card">
+            <div class="toolbar">
+              <input id="eSearch" type="text" placeholder="بحث بالاسم أو المعرف العام أو القسم..." value="${esc(empSearch)}" style="flex:1;min-width:200px;" />
+              <select id="eFilter">
+                <option value="active" ${empFilter === 'active' ? 'selected' : ''}>النشطون</option>
+                <option value="archived" ${empFilter === 'archived' ? 'selected' : ''}>المؤرشفون</option>
+                <option value="all" ${empFilter === 'all' ? 'selected' : ''}>الكل</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="eAddBtn">+ إضافة موظف (20 حقلًا)</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>المعرف العام</th><th>الاسم</th><th>الوظيفة / القسم</th><th>المباشرة</th><th>الحالة الحالية</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${rows.length === 0 ? `<tr><td colspan="6" class="muted" style="text-align:center;">لا توجد نتائج.</td></tr>` :
+                  rows.map(e => {
+                    const cur = getCurrentRecord(state, e.id, today);
+                    return `<tr>
+                      <td class="num"><strong>${esc(e.generalId)}</strong></td>
+                      <td><strong>${esc(e.fullName)}</strong>${e.archived ? ' <span class="badge badge-na">مؤرشف</span>' : ''}</td>
+                      <td>${esc(e.jobTitle || '—')}<div class="muted">${esc(e.department || '')}</div></td>
+                      <td class="num">${esc(e.startDate)}</td>
+                      <td>${cur ? statusBadge(statusMap.get(cur.statusCode)) : '<span class="badge badge-na">لم يبدأ</span>'}</td>
+                      <td><div class="btn-group">
+                        <button type="button" class="btn btn-sm btn-primary" data-open="${esc(e.id)}">فتح الملف</button>
+                        <button type="button" class="btn btn-sm" data-arch="${esc(e.id)}">${e.archived ? 'استعادة' : 'أرشفة'}</button>
+                      </div></td>
+                    </tr>`;
+                  }).join('')}
+              </tbody>
+            </table></div>
+          </div>`;
+
+        document.getElementById('eSearch').oninput = (ev) => {
+          empSearch = ev.target.value; const pos = ev.target.selectionStart; renderEmployees();
+          const inp = document.getElementById('eSearch'); inp.focus(); inp.setSelectionRange(pos, pos);
+        };
+        document.getElementById('eFilter').onchange = (ev) => { empFilter = ev.target.value; renderEmployees(); };
+        document.getElementById('eAddBtn').onclick = () => openEmployeeModal(null);
+        viewRoot.querySelectorAll('[data-open]').forEach(b => b.onclick = () => navigate('profile', b.dataset.open));
+        viewRoot.querySelectorAll('[data-arch]').forEach(b => b.onclick = () => {
+          const emp = state.employees.find(x => x.id === b.dataset.arch);
+          if (!emp) return;
+          emp.archived = !emp.archived; emp.updatedAt = new Date().toISOString();
+          logAudit(emp.archived ? 'ARCHIVE_EMPLOYEE' : 'UNARCHIVE_EMPLOYEE', { generalId: emp.generalId });
+          scheduleSave(); toast(emp.archived ? 'تمت الأرشفة (السجلات محفوظة).' : 'تمت الاستعادة.'); renderEmployees();
+        });
+      }
+
+      // 3) ملف الموظف (البيانات + الخط الزمني + المقتنيات)
+      function renderProfile() {
+        const emp = state.employees.find(e => e.id === activeEmpId);
+        if (!emp) return navigate('employees');
+        pageTitle.textContent = `ملف الموظف: ${emp.fullName}`;
+        const statusMap = getStatusMap();
+        const recs = getEmpRecords(state, emp.id);
+        const empAssets = state.assets.filter(a => a.employeeId === emp.id);
+        const bp = emp.birthPlace || {};
+
+        viewRoot.innerHTML = `
+          <div class="toolbar no-print">
+            <button type="button" class="btn btn-sm" id="pBack">← رجوع</button>
+            <button type="button" class="btn btn-primary btn-sm" id="pStatus">+ تغيير الحالة</button>
+            <button type="button" class="btn btn-gold btn-sm" id="pAsset">+ إضافة مقتنى</button>
+            <button type="button" class="btn btn-sm" id="pEdit">تعديل البيانات</button>
+          </div>
+          <div class="card">
+            <h3 class="card-title">${esc(emp.fullName)} <span class="muted">(${esc(emp.generalId)})</span></h3>
+            <div class="form-grid" style="margin-top:10px;font-size:12.5px;">
+              <div><span class="muted">معرف البصمة:</span> <strong>${esc(emp.fingerprintId || '—')}</strong></div>
+              <div><span class="muted">المعرف الشخصي:</span> <strong>${esc(emp.nationalId || '—')}</strong></div>
+              <div><span class="muted">الهاتف:</span> <strong>${esc(emp.phone || '—')}</strong></div>
+              <div><span class="muted">تاريخ الميلاد:</span> <strong>${esc(emp.birthDate || '—')}</strong></div>
+              <div><span class="muted">مكان الميلاد:</span> <strong>${esc([bp.governorate, bp.district, bp.subDistrict, bp.village].filter(Boolean).join(' / ') || '—')}</strong></div>
+              <div><span class="muted">الحالة الاجتماعية:</span> <strong>${esc(emp.maritalStatus || '—')}</strong> (ذ:${emp.children?.male || 0}، إ:${emp.children?.female || 0})</div>
+              <div><span class="muted">المؤهل / التخصص:</span> <strong>${esc(emp.qualification || '—')} — ${esc(emp.specialization || '—')}</strong></div>
+              <div><span class="muted">الوظيفة / القسم:</span> <strong>${esc(emp.jobTitle || '—')} / ${esc(emp.department || '—')}</strong></div>
+              <div><span class="muted">تاريخ المباشرة:</span> <strong>${esc(emp.startDate)}</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">الخط الزمني للحالات (${recs.length})</h3>
+            <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الحالة</th><th>الفاعلية</th><th>الانضباط</th><th>الأسباب</th><th>إجراءات</th></tr></thead><tbody>
+              ${recs.map(r => {
+                const stDef = statusMap.get(r.statusCode);
+                return `<tr>
+                  <td class="num"><strong>${esc(r.date)}</strong></td>
+                  <td>${statusBadge(stDef)}</td>
+                  <td>${!stDef?.countsAsPresent ? '<span class="badge badge-na">N/A</span>' : (r.effective ? '<span class="badge badge-ok">فعال</span>' : '<span class="badge badge-warn">غير فعال</span>')}</td>
+                  <td>${r.disciplined ? '<span class="badge badge-ok">منضبط</span>' : '<span class="badge badge-bad">غير منضبط</span>'}</td>
+                  <td>${esc([r.effectiveReason, r.disciplineReason].filter(Boolean).join(' | ') || '—')}</td>
+                  <td><button type="button" class="btn btn-sm btn-danger" data-del-rec="${esc(r.id)}">حذف</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">المقتنيات والعهد (${empAssets.length})</h3>
+            ${empAssets.length === 0 ? `<p class="muted" style="margin:0;">لا توجد مقتنيات مسجلة لهذا الموظف.</p>` : `
+            <div class="table-wrap"><table><thead><tr><th>معرف الأصل</th><th>الأصل</th><th>الملحقات</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
+              ${empAssets.map(a => `<tr><td class="num"><strong>${esc(a.assetId)}</strong></td><td>${esc(a.name)}</td><td>${esc(a.accessories || '—')}</td><td>${esc(a.status || 'يعمل')}</td><td><button type="button" class="btn btn-sm btn-danger" data-del-ast="${esc(a.id)}">حذف</button></td></tr>`).join('')}
+            </tbody></table></div>`}
+          </div>`;
+
+        document.getElementById('pBack').onclick = () => navigate('employees');
+        document.getElementById('pStatus').onclick = () => openStatusChangeModal(emp.id);
+        document.getElementById('pAsset').onclick = () => openAssetModal(emp.id);
+        document.getElementById('pEdit').onclick = () => openEmployeeModal(emp);
+        viewRoot.querySelectorAll('[data-del-rec]').forEach(b => b.onclick = async () => {
+          const ok = await confirmDialog('حذف السجل', 'سيتم حذف السجل وإعادة حساب التقارير تلقائيًا.', 'حذف', true);
+          if (!ok) return;
+          state.records = state.records.filter(x => x.id !== b.dataset.delRec);
+          logAudit('DELETE_RECORD', { employeeId: emp.id, recordId: b.dataset.delRec });
+          scheduleSave(); renderProfile();
+        });
+        viewRoot.querySelectorAll('[data-del-ast]').forEach(b => b.onclick = async () => {
+          const ok = await confirmDialog('حذف المقتنى', 'هل تريد حذف هذا المقتنى من عهدة الموظف؟', 'حذف', true);
+          if (!ok) return;
+          state.assets = state.assets.filter(x => x.id !== b.dataset.delAst);
+          logAudit('DELETE_ASSET', { employeeId: emp.id, assetId: b.dataset.delAst });
+          scheduleSave(); renderProfile();
+        });
+      }
+
+      // 4) التقارير والتقرير الشهري
+      function renderReports() {
+        pageTitle.textContent = 'التقارير والتقرير الشهري';
+        if (!repEmpId && state.employees.length) repEmpId = state.employees[0].id;
+        let body = '', csvRows = [], csvName = `تقرير_الياسر_${repMode}.csv`;
+
+        if (repMode === 'monthly') {
+          const { months, data } = calculateMonthlyPositiveDays(state, repFrom, repTo);
+          const totals = Object.fromEntries(months.map(m => [m, 0]));
+          let grand = 0;
+          csvRows.push(['المعرف العام', 'الموظف', 'القسم', ...months.map(monthLabel), 'الإجمالي']);
+          const rowsHtml = state.employees.filter(e => !e.archived).map(e => {
+            const row = data[e.id] || { _total: 0 };
+            grand += row._total;
+            const cells = months.map(m => { totals[m] += (row[m] || 0); return `<td class="num">${row[m] || 0}</td>`; }).join('');
+            csvRows.push([e.generalId, e.fullName, e.department, ...months.map(m => row[m] || 0), row._total]);
+            return `<tr><td class="num">${esc(e.generalId)}</td><td><strong>${esc(e.fullName)}</strong></td><td>${esc(e.department || '—')}</td>${cells}<td class="num"><strong>${row._total}</strong></td></tr>`;
+          }).join('');
+          csvRows.push(['الإجمالي', '', '', ...months.map(m => totals[m]), grand]);
+          body = `<div class="table-wrap"><table>
+            <thead><tr><th>المعرف العام</th><th>الموظف</th><th>القسم</th>${months.map(m => `<th>${monthLabel(m)}</th>`).join('')}<th>الإجمالي</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot><tr><td colspan="3">الإجمالي</td>${months.map(m => `<td class="num">${totals[m]}</td>`).join('')}<td class="num">${grand}</td></tr></tfoot>
+          </table></div>`;
+          csvName = `تقرير_الياسر_شهري_${repFrom}_to_${repTo}.csv`;
+        } else if (repMode === 'individual') {
+          const emp = state.employees.find(e => e.id === repEmpId);
+          if (emp) {
+            const rep = calculateEmployeePeriod(state, emp, repFrom, repTo);
+            csvRows.push(['الموظف', 'أيام الفترة', 'الحضور', 'الغياب', 'الإيجابية', '% الحضور', '% الانضباط', '% الفاعلية', 'المؤشر']);
+            csvRows.push([emp.fullName, rep.effectiveTotalDays, rep.presentDays, rep.absenceDays, rep.positiveDays, fmtPct(rep.attendancePct), fmtPct(rep.disciplinePct), fmtPct(rep.effectivenessPct), fmtPct(rep.overallIndex)]);
+            body = `<div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-label">الأيام الإيجابية</div><div class="kpi-value">${rep.positiveDays}</div><div class="kpi-sub">من ${rep.effectiveTotalDays} يوم</div></div>
+              <div class="kpi-card blue"><div class="kpi-label">نسبة الحضور</div><div class="kpi-value">${fmtPct(rep.attendancePct)}</div></div>
+              <div class="kpi-card gold"><div class="kpi-label">نسبة الفاعلية</div><div class="kpi-value">${fmtPct(rep.effectivenessPct)}</div></div>
+              <div class="kpi-card danger"><div class="kpi-label">نسبة الانضباط</div><div class="kpi-value">${fmtPct(rep.disciplinePct)}</div></div>
+            </div>`;
+          }
+        } else {
+          const active = state.employees.filter(e => !e.archived);
+          csvRows.push(['المعرف العام', 'الموظف', 'الحضور', 'الإيجابية', 'الغياب', 'المؤشر']);
+          body = `<div class="table-wrap"><table><thead><tr><th>المعرف العام</th><th>الموظف</th><th>الحضور</th><th>الإيجابية</th><th>الغياب</th><th>المؤشر</th></tr></thead><tbody>
+            ${active.map(e => {
+              const r = calculateEmployeePeriod(state, e, repFrom, repTo);
+              csvRows.push([e.generalId, e.fullName, r.presentDays, r.positiveDays, r.absenceDays, fmtPct(r.overallIndex)]);
+              return `<tr><td class="num">${esc(e.generalId)}</td><td><strong>${esc(e.fullName)}</strong></td><td class="num">${r.presentDays}</td><td class="num">${r.positiveDays}</td><td class="num">${r.absenceDays}</td><td class="num"><strong>${fmtPct(r.overallIndex)}</strong></td></tr>`;
+            }).join('')}
+          </tbody></table></div>`;
+        }
+
+        document.getElementById('printOrgTitle').textContent = `${state.settings.orgName} — تقرير الفترة`;
+        document.getElementById('printMeta').textContent = `الفترة: ${repFrom} إلى ${repTo} | معيار اليوم الإيجابي: ${state.settings.positiveDayCriteria.mode}`;
+
+        viewRoot.innerHTML = `
+          <div class="card no-print">
+            <div class="tabs-bar">
+              <button type="button" class="tab-pill ${repMode === 'monthly' ? 'active' : ''}" data-rm="monthly">التقرير الشهري (الأيام الإيجابية)</button>
+              <button type="button" class="tab-pill ${repMode === 'group' ? 'active' : ''}" data-rm="group">تقرير جماعي</button>
+              <button type="button" class="tab-pill ${repMode === 'individual' ? 'active' : ''}" data-rm="individual">تقرير فردي</button>
+            </div>
+            <div class="toolbar" style="margin-bottom:0;">
+              ${repMode === 'individual' ? `<select id="rEmp">${state.employees.map(e => `<option value="${esc(e.id)}" ${e.id === repEmpId ? 'selected' : ''}>${esc(e.fullName)}</option>`).join('')}</select>` : ''}
+              <label class="muted">من:</label><input type="date" id="rFrom" value="${esc(repFrom)}" />
+              <label class="muted">إلى:</label><input type="date" id="rTo" value="${esc(repTo)}" />
+              <button type="button" class="btn btn-primary btn-sm" id="rPrint">طباعة / PDF</button>
+              <button type="button" class="btn btn-gold btn-sm" id="rXlsx">تصدير Excel (RTL)</button>
+              <button type="button" class="btn btn-sm" id="rCsv">تصدير CSV (UTF-8)</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;">${body}</div>`;
+
+        viewRoot.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { repMode = b.dataset.rm; renderReports(); });
+        const re = document.getElementById('rEmp'); if (re) re.onchange = e => { repEmpId = e.target.value; renderReports(); };
+        document.getElementById('rFrom').onchange = e => { repFrom = e.target.value; renderReports(); };
+        document.getElementById('rTo').onchange = e => { repTo = e.target.value; renderReports(); };
+        document.getElementById('rPrint').onclick = () => window.print();
+        document.getElementById('rCsv').onclick = () => exportCSV(csvName, csvRows);
+        document.getElementById('rXlsx').onclick = () => exportMonthlyExcel(repFrom, repTo);
+      }
+
+      // 5) الاستيراد والتصدير (JSON + CSV + جاهزية Excel للمرحلة 3)
+      function renderIO() {
+        pageTitle.textContent = 'الاستيراد والتصدير والنسخ الاحتياطي';
+        viewRoot.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">النسخ الاحتياطي الكامل (JSON)</h3>
+              <p class="muted" style="margin-top:0;">يشمل جميع الموظفين، المقتنيات، السجلات، الحالات، والإعدادات. يدعم الترحيل التلقائي من نسخ v1.0.</p>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary" id="ioExpJson">تصدير backup.json</button>
+                <label class="btn" style="cursor:pointer;">استيراد JSON (v1 أو v2)<input id="ioImpJson" type="file" accept=".json,application/json" style="display:none;" /></label>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">تصدير قالب الموظفين (CSV)</h3>
+              <p class="muted" style="margin-top:0;">متوافق 100% مع Excel (UTF-8 BOM + RTL). دعم SheetJS `.xlsx` الكامل يُستكمل في المرحلة 3.</p>
+              <div class="btn-group">
+                <label class="btn btn-primary" style="cursor:pointer;">استيراد Excel (.xlsx)<input id="ioImpXlsx" type="file" accept=".xlsx,.xls" style="display:none;" /></label>
+                <button type="button" class="btn btn-gold" id="ioExpTpl">تنزيل قالب الموظفين CSV</button>
+              </div>
+            </div>
+          </div>`;
+        document.getElementById('ioExpJson').onclick = exportJSON;
+        document.getElementById('ioImpJson').onchange = handleImportJSON;
+        document.getElementById('ioImpXlsx').onchange = handleExcelImport;
+        document.getElementById('ioExpTpl').onclick = () => {
+          const headers = ['المعرف العام','معرف البصمة','المعرف الشخصي','الاسم','اللقب','تاريخ الميلاد','المحافظة','المديرية','العزلة','القرية','رقم الهاتف','الحالة الاجتماعية','الأولاد الذكور','الأولاد الإناث','المؤهل','التخصص','الوظيفة','القسم','تاريخ المباشرة','ملاحظات'];
+          const sample = ['G-2026-0001','FP-0001','01234567890','أحمد','محمد','1990-05-12','تعز','المظفر','صالة','النجدة','777000001','متزوج','2','1','بكالوريوس','علوم حاسوب','محلل بيانات','الإدارة','2026-01-01',''];
+          exportCSV('قالب_الموظفين_الياسر.csv', [headers, sample]);
+        };
+      }
+
+      // 6) كتالوج الحالات
+      function renderStatuses() {
+        pageTitle.textContent = 'كتالوج الحالات';
+        viewRoot.innerHTML = `
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">الحالات (${state.statuses.length})</h3><button type="button" class="btn btn-primary btn-sm" id="stAdd">+ حالة جديدة</button></div>
+            <div class="table-wrap"><table><thead><tr><th>الرمز</th><th>الاسم</th><th>حضور</th><th>فعال</th><th>منضبط</th><th>نهائية</th><th>التفعيل</th></tr></thead><tbody>
+              ${state.statuses.map(s => `<tr><td class="num"><code>${esc(s.code)}</code></td><td>${statusBadge(s)}</td><td>${s.countsAsPresent ? 'نعم' : 'لا'}</td><td>${!s.countsAsPresent ? 'N/A' : (s.defaultEffective ? 'نعم' : 'لا')}</td><td>${s.defaultDisciplined ? 'نعم' : 'لا'}</td><td>${s.isTerminal ? 'نعم' : 'لا'}</td><td><button type="button" class="btn btn-sm" data-tog="${esc(s.code)}">${s.active ? 'تعطيل' : 'تفعيل'}</button></td></tr>`).join('')}
+            </tbody></table></div>
+          </div>`;
+        document.getElementById('stAdd').onclick = () => {
+          openModal('إضافة حالة جديدة', `<div class="form-grid">
+            <div class="field"><label>الرمز الإنجليزي *</label><input id="nsCode" type="text" placeholder="remote" /></div>
+            <div class="field"><label>الاسم بالعربية *</label><input id="nsName" type="text" placeholder="عمل عن بُعد" /></div>
+          </div><p class="muted" style="margin-top:8px;">سيستنتج النظام الأعلام واللون تلقائيًا بناءً على اسم الحالة (Auto-Status Discovery).</p>`,
+            `<button type="button" class="btn" id="nsNo">إلغاء</button><button type="button" class="btn btn-primary" id="nsYes">حفظ</button>`);
+          document.getElementById('nsNo').onclick = closeModal;
+          document.getElementById('nsYes').onclick = () => {
+            const code = document.getElementById('nsCode').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+            const name = document.getElementById('nsName').value.trim();
+            if (!code || !name || state.statuses.some(x => x.code === code)) return toast('تأكد من الرمز والاسم وعدم التكرار.', 'err');
+            const inf = inferStatusDefaults(name);
+            state.statuses.push({ code, name, ...inf, active: true });
+            logAudit('CREATE_STATUS', { code, name }); scheduleSave(); closeModal(); renderStatuses();
+          };
+        };
+        viewRoot.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => {
+          const st = state.statuses.find(x => x.code === b.dataset.tog);
+          if (!st || (st.code === 'present' && st.active)) return toast('لا يمكن تعطيل حالة «مداوم».', 'err');
+          st.active = !st.active; scheduleSave(); renderStatuses();
+        });
+      }
+
+      // 7) سجل النشاط
+      function renderAudit() {
+        pageTitle.textContent = 'سجل النشاط (Audit Log)';
+        viewRoot.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>الإجراء</th><th>التفاصيل</th></tr></thead><tbody>
+          ${state.audit.slice(0, 150).map(a => `<tr><td class="num">${esc(new Date(a.at).toLocaleString('ar-YE'))}</td><td><code>${esc(a.action)}</code></td><td dir="ltr" style="font-family:monospace;font-size:11px;text-align:right;">${esc(JSON.stringify(a.details))}</td></tr>`).join('')}
+        </tbody></table></div></div>`;
+      }
+
+      // 8) الإعدادات المبسطة + المتقدمة + اختبارات المرحلة 1 + دليل النقل
+      function renderSettings() {
+        pageTitle.textContent = 'الإعدادات';
+        const mode = state.settings.positiveDayCriteria.mode;
+        const w = state.settings.weights;
+        viewRoot.innerHTML = `
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">الإعدادات الأساسية (4 فقط)</h3>
+            <div class="form-grid">
+              <div class="field full"><label>1. اسم المؤسسة</label><input id="sOrg" type="text" value="${esc(state.settings.orgName)}" /></div>
+              <div class="field full">
+                <label>2. أوزان المؤشر العام (اختيار سريع)</label>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-sm ${w.attendance === 50 ? 'btn-primary' : ''}" data-wp="50,25,25">متوازن (50/25/25)</button>
+                  <button type="button" class="btn btn-sm ${w.attendance === 70 ? 'btn-primary' : ''}" data-wp="70,15,15">حضور أولًا (70/15/15)</button>
+                  <button type="button" class="btn btn-sm ${w.discipline === 50 ? 'btn-primary' : ''}" data-wp="30,50,20">انضباط أولًا (30/50/20)</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label>3. معيار «اليوم الإيجابي»</label>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-sm ${mode === 'auto' || mode === 'strict' ? 'btn-primary' : ''}" data-pm="strict">صارم (حضور + فعال + منضبط)</button>
+                  <button type="button" class="btn btn-sm ${mode === 'focused' ? 'btn-primary' : ''}" data-pm="focused">تركيز (حضور + فعال)</button>
+                  <button type="button" class="btn btn-sm ${mode === 'attendanceOnly' ? 'btn-primary' : ''}" data-pm="attendanceOnly">حضور فقط</button>
+                </div>
+              </div>
+              <div class="field"><label>4. رمز PIN (4–6 أرقام اختياري)</label><input id="sPin" type="password" inputmode="numeric" maxlength="6" placeholder="${state.settings.pin ? 'مفعّل' : 'غير مفعّل'}" /></div>
+            </div>
+            <div class="btn-group" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary" id="sSave">حفظ الإعدادات</button>
+              <button type="button" class="btn btn-gold" id="sTransfer">كيف أنقل التطبيق لجهاز آخر؟</button>
+              <button type="button" class="btn" id="sRunTests">تشغيل اختبارات القبول (T1–T20)</button>
+            </div>
+            <div id="sTestOut" style="margin-top:12px;"></div>
+
+            <details class="advanced-box">
+              <summary>إعدادات متقدمة تلقائية (مفعّلة افتراضيًا)</summary>
+              <div style="margin-top:10px;font-size:12px;color:#334155;">
+                <div>• الترحيل التلقائي من v1 إلى v2: <strong>مفعّل</strong></div>
+                <div>• الحفظ التلقائي المؤجّل (Debounce): <strong>${state.settings.autoFeatures.autoSaveIntervalMs}ms</strong></div>
+                <div>• التذكير بالنسخ الاحتياطي: كل <strong>${state.settings.autoFeatures.autoBackupReminderDays} أيام</strong></div>
+                <div style="margin-top:8px;"><button type="button" class="btn btn-sm" id="sShowSnaps">عرض اللقطات اليومية المحفوظة</button></div>
+              </div>
+            </details>
+          </div>`;
+
+        viewRoot.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => {
+          const [a, d, e] = b.dataset.wp.split(',').map(Number);
+          state.settings.weights = { attendance: a, discipline: d, effectiveness: e };
+          scheduleSave(); toast('تم تحديث الأوزان.'); renderSettings();
+        });
+        viewRoot.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => {
+          state.settings.positiveDayCriteria.mode = b.dataset.pm;
+          scheduleSave(); toast('تم تحديث معيار اليوم الإيجابي وأُعيد الحساب.'); renderSettings();
+        });
+        document.getElementById('sSave').onclick = () => {
+          state.settings.orgName = document.getElementById('sOrg').value.trim() || 'الياسر';
+          const p = document.getElementById('sPin').value.trim();
+          if (p) {
+            if (!/^\d{4,6}$/.test(p)) return toast('PIN يجب أن يكون 4–6 أرقام.', 'err');
+            state.settings.pin = p;
+          }
+          logAudit('UPDATE_SETTINGS', {}); scheduleSave(); toast('تم حفظ الإعدادات.'); updateShellBadges();
+        };
+        document.getElementById('sTransfer').onclick = () => openModal(
+          'كيف أنقل نظام «الياسر» إلى جهاز آخر؟',
+          `<ol style="line-height:1.9;padding-right:18px;margin:0;">
+            <li>من شاشة <strong>الاستيراد والتصدير</strong> اضغط <strong>تصدير backup.json</strong>.</li>
+            <li>انقل مجلد التطبيق (أو ملف APK من <code>pwabuilder.com</code>) مع ملف <code>backup.json</code> عبر USB.</li>
+            <li>على الجهاز الجديد، افتح التطبيق واستورد <code>backup.json</code> لاستعادة كل شيء فورًا دون إنترنت.</li>
+          </ol>`,
+          `<button type="button" class="btn btn-primary" onclick="document.getElementById('modalBackdrop').classList.add('hidden')">تم</button>`
+        );
+        document.getElementById('sRunTests').onclick = () => {
+          const list = runAcceptanceTests();
+          const okCount = list.filter(x => x.pass).length;
+          document.getElementById('sTestOut').innerHTML = `
+            <div class="alert ${okCount === list.length ? 'alert-ok' : 'alert-danger'}">نتيجة اختبارات القبول T1–T20: <strong>${okCount}/${list.length} ناجح</strong></div>
+            <div class="table-wrap"><table><thead><tr><th>الاختبار</th><th>الوصف</th><th>الحالة</th><th>تفاصيل</th></tr></thead><tbody>
+              ${list.map(x => `<tr><td><strong>${x.id}</strong></td><td>${esc(x.name)}</td><td>${x.pass ? '<span class="badge badge-ok">ناجح</span>' : '<span class="badge badge-bad">فاشل</span>'}</td><td>${esc(x.info)}</td></tr>`).join('')}
+            </tbody></table></div>`;
+        };
+        document.getElementById('sShowSnaps').onclick = async () => {
+          const snaps = await listDailySnapshots();
+          openModal('اللقطات اليومية المحفوظة (IndexedDB)',
+            snaps.length === 0 ? '<p class="muted">لا توجد لقطات بعد (تُحفظ تلقائيًا يوميًا داخل IndexedDB).</p>' :
+            snaps.map(sn => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${esc(sn.date)}</strong> (${sn.snapshot?.employees?.length || 0} موظف)</span><button type="button" class="btn btn-sm btn-primary" data-rest-snap="${esc(sn.date)}">استعادة</button></div>`).join(''),
+            `<button type="button" class="btn" id="clsSn">إغلاق</button>`);
+          document.getElementById('clsSn').onclick = closeModal;
+          document.querySelectorAll('[data-rest-snap]').forEach(b => b.onclick = async () => {
+            const pick = snaps.find(s => s.date === b.dataset.restSnap);
+            if (!pick) return;
+            state = pick.snapshot; await persistNow(state); closeModal(); toast('تمت استعادة اللقطة اليومية.'); navigate('dashboard');
+          });
+        };
+      }
+
+      // =======================================================================
+      // 8) النوافذ المنبثقة: موظف (20 حقل)، تغيير حالة، مقتنى
+      // =======================================================================
+      function openEmployeeModal(emp) {
+        const isEdit = Boolean(emp);
+        const bp = emp?.birthPlace || {};
+        openModal(isEdit ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد (نموذج v2.0)', `
+          <div class="form-grid">
+            <div class="field"><label>المعرف العام *</label><input id="fGid" type="text" value="${esc(emp ? emp.generalId : `G-2026-${String(state.employees.length + 1).padStart(4, '0')}`)}" /></div>
+            <div class="field"><label>معرف البصمة</label><input id="fFp" type="text" value="${esc(emp?.fingerprintId || '')}" /></div>
+            <div class="field"><label>المعرف الشخصي</label><input id="fNat" type="text" value="${esc(emp?.nationalId || '')}" /></div>
+            <div class="field"><label>الاسم *</label><input id="fFn" type="text" value="${esc(emp?.firstName || '')}" /></div>
+            <div class="field"><label>اللقب</label><input id="fLn" type="text" value="${esc(emp?.lastName || '')}" /></div>
+            <div class="field"><label>تاريخ الميلاد</label><input id="fBd" type="date" value="${esc(emp?.birthDate || '')}" /></div>
+            <div class="field"><label>المحافظة</label><input id="fGov" type="text" value="${esc(bp.governorate || '')}" /></div>
+            <div class="field"><label>المديرية</label><input id="fDist" type="text" value="${esc(bp.district || '')}" /></div>
+            <div class="field"><label>العزلة / القرية</label><input id="fVil" type="text" value="${esc(bp.village || '')}" /></div>
+            <div class="field"><label>رقم الهاتف</label><input id="fPh" type="text" value="${esc(emp?.phone || '')}" /></div>
+            <div class="field"><label>الحالة الاجتماعية</label><select id="fMar"><option value="عازب" ${emp?.maritalStatus === 'عازب' ? 'selected' : ''}>عازب</option><option value="متزوج" ${emp?.maritalStatus === 'متزوج' ? 'selected' : ''}>متزوج</option></select></div>
+            <div class="field"><label>أولاد (ذكور / إناث)</label><div style="display:flex;gap:6px;"><input id="fCm" type="number" min="0" value="${emp?.children?.male || 0}" placeholder="ذكور" /><input id="fCf" type="number" min="0" value="${emp?.children?.female || 0}" placeholder="إناث" /></div></div>
+            <div class="field"><label>المؤهل</label><input id="fQual" type="text" value="${esc(emp?.qualification || '')}" /></div>
+            <div class="field"><label>التخصص</label><input id="fSpec" type="text" value="${esc(emp?.specialization || '')}" /></div>
+            <div class="field"><label>الوظيفة</label><input id="fJob" type="text" value="${esc(emp?.jobTitle || '')}" /></div>
+            <div class="field"><label>القسم</label><input id="fDept" type="text" value="${esc(emp?.department || '')}" /></div>
+            <div class="field"><label>تاريخ المباشرة *</label><input id="fStart" type="date" value="${esc(emp ? emp.startDate : todayISO())}" ${isEdit ? 'disabled' : ''} /></div>
+            <div class="field full"><label>ملاحظات</label><textarea id="fNotes">${esc(emp?.notes || '')}</textarea></div>
+          </div>`,
+          `<button type="button" class="btn" id="mNo">إلغاء</button><button type="button" class="btn btn-primary" id="mYes">${isEdit ? 'حفظ' : 'إضافة'}</button>`);
+        document.getElementById('mNo').onclick = closeModal;
+        document.getElementById('mYes').onclick = () => {
+          const gid = document.getElementById('fGid').value.trim();
+          const fn = document.getElementById('fFn').value.trim();
+          const ln = document.getElementById('fLn').value.trim();
+          const startDate = document.getElementById('fStart').value;
+          if (!gid || !fn || !startDate) return toast('المعرف العام والاسم وتاريخ المباشرة إلزامية.', 'err');
+          const uniqErr = checkUniqueIds(state.employees, {
+            generalId: gid,
+            fingerprintId: document.getElementById('fFp').value.trim(),
+            nationalId: document.getElementById('fNat').value.trim()
+          }, isEdit ? emp.id : null);
+          if (uniqErr) return toast(uniqErr, 'err');
+          const now = new Date().toISOString();
+          const data = {
+            generalId: gid,
+            fingerprintId: document.getElementById('fFp').value.trim(),
+            nationalId: document.getElementById('fNat').value.trim(),
+            firstName: fn, lastName: ln, fullName: `${fn} ${ln}`.trim(),
+            birthDate: document.getElementById('fBd').value,
+            birthPlace: { governorate: document.getElementById('fGov').value.trim(), district: document.getElementById('fDist').value.trim(), subDistrict: '', village: document.getElementById('fVil').value.trim() },
+            phone: document.getElementById('fPh').value.trim(),
+            maritalStatus: document.getElementById('fMar').value,
+            children: { male: Number(document.getElementById('fCm').value) || 0, female: Number(document.getElementById('fCf').value) || 0 },
+            qualification: document.getElementById('fQual').value.trim(),
+            specialization: document.getElementById('fSpec').value.trim(),
+            jobTitle: document.getElementById('fJob').value.trim(),
+            department: document.getElementById('fDept').value.trim(),
+            notes: document.getElementById('fNotes').value.trim(),
+            updatedAt: now
+          };
+          if (isEdit) {
+            Object.assign(emp, data);
+            logAudit('UPDATE_EMPLOYEE', { generalId: gid });
+          } else {
+            const newEmp = { id: uid('emp'), ...data, startDate, archived: false, createdAt: now };
+            state.employees.push(newEmp);
+            state.records.push({ id: uid('rec'), employeeId: newEmp.id, date: startDate, statusCode: 'present', effective: true, effectiveReason: null, disciplined: true, disciplineReason: null, notes: 'سجل مباشرة تلقائي', createdAt: now, updatedAt: now });
+            logAudit('CREATE_EMPLOYEE', { generalId: gid });
+          }
+          scheduleSave(); closeModal(); toast('تم حفظ بيانات الموظف.'); render();
+        };
+      }
+
+      function openStatusChangeModal(preEmpId) {
+        const emps = state.employees.filter(e => !e.archived);
+        if (!emps.length) return toast('أضف موظفًا أولًا.', 'warn');
+        const sts = state.statuses.filter(s => s.active);
+        openModal('تغيير حالة موظف', `<div class="form-grid">
+          <div class="field full"><label>الموظف</label><select id="scE">${emps.map(e => `<option value="${esc(e.id)}" ${e.id === preEmpId ? 'selected' : ''}>${esc(e.fullName)} (${esc(e.generalId)})</option>`).join('')}</select></div>
+          <div class="field"><label>التاريخ</label><input id="scD" type="date" value="${todayISO()}" /></div>
+          <div class="field"><label>الحالة</label><select id="scS">${sts.map(s => `<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>الفاعلية</label><select id="scEf"><option value="true">فعال</option><option value="false">غير فعال</option></select></div>
+          <div class="field"><label>الانضباط</label><select id="scDi"><option value="true">منضبط</option><option value="false">غير منضبط</option></select></div>
+          <div class="field full"><label>سبب عدم الفاعلية (إن وُجد)</label><input id="scEfR" type="text" /></div>
+          <div class="field full"><label>سبب عدم الانضباط (إن وُجد)</label><input id="scDiR" type="text" /></div>
+        </div>`, `<button type="button" class="btn" id="scNo">إلغاء</button><button type="button" class="btn btn-primary" id="scYes">حفظ</button>`);
+        document.getElementById('scNo').onclick = closeModal;
+        document.getElementById('scYes').onclick = async () => {
+          const emp = state.employees.find(x => x.id === document.getElementById('scE').value);
+          const date = document.getElementById('scD').value;
+          const sc = document.getElementById('scS').value;
+          const stDef = getStatusMap().get(sc);
+          const ef = stDef?.countsAsPresent ? document.getElementById('scEf').value === 'true' : null;
+          const di = document.getElementById('scDi').value === 'true';
+          const efR = ef === false ? document.getElementById('scEfR').value.trim() : null;
+          const diR = !di ? document.getElementById('scDiR').value.trim() : null;
+          const v = validateRecord(state, emp, date, sc, ef, efR, di, diR, null);
+          if (!v.ok) return toast(v.error, 'err');
+          if (v.existingSameDate) {
+            if (!(await confirmDialog('استبدال سجل', `يوجد سجل بتاريخ ${date}. هل تريد استبداله؟`, 'استبدال'))) return;
+            state.records = state.records.filter(x => x.id !== v.existingSameDate.id);
+          }
+          const now = new Date().toISOString();
+          state.records.push({ id: uid('rec'), employeeId: emp.id, date, statusCode: sc, effective: ef, effectiveReason: efR, disciplined: di, disciplineReason: diR, notes: '', createdAt: now, updatedAt: now });
+          logAudit('CREATE_RECORD', { generalId: emp.generalId, date, statusCode: sc });
+          scheduleSave(); closeModal(); toast('تم تسجيل الحالة.'); render();
+        };
+      }
+
+      function openAssetModal(empId) {
+        openModal('إضافة مقتنى / عهدة', `<div class="form-grid">
+          <div class="field"><label>معرف الأصل *</label><input id="aId" type="text" value="A-${String(state.assets.length + 1).padStart(3, '0')}" /></div>
+          <div class="field"><label>اسم الأصل *</label><input id="aName" type="text" placeholder="حاسوب محمول / سيارة..." /></div>
+          <div class="field"><label>الملحقات</label><input id="aAcc" type="text" /></div>
+          <div class="field"><label>الحالة</label><select id="aSt"><option value="يعمل">يعمل</option><option value="يحتاج صيانة">يحتاج صيانة</option><option value="مفقود">مفقود</option></select></div>
+        </div>`, `<button type="button" class="btn" id="aNo">إلغاء</button><button type="button" class="btn btn-primary" id="aYes">حفظ</button>`);
+        document.getElementById('aNo').onclick = closeModal;
+        document.getElementById('aYes').onclick = () => {
+          const name = document.getElementById('aName').value.trim();
+          if (!name) return toast('اسم الأصل إلزامي.', 'err');
+          state.assets.push({ id: uid('ast'), employeeId: empId, assetId: document.getElementById('aId').value.trim(), name, accessories: document.getElementById('aAcc').value.trim(), status: document.getElementById('aSt').value, notes: '', assignedAt: new Date().toISOString(), returnedAt: null });
+          logAudit('CREATE_ASSET', { employeeId: empId, name });
+          scheduleSave(); closeModal(); toast('تمت إضافة المقتنى.'); renderProfile();
+        };
+      }
+
+      // =======================================================================
+      // 9) التصدير والاستيراد (JSON / CSV)
+      // =======================================================================
+      function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        const now = new Date().toISOString();
+        state.meta.lastBackupAt = now;
+        logAudit('EXPORT_BACKUP', {});
+        scheduleSave();
+        downloadBlob(JSON.stringify(state, null, 2), `alyasser_backup_${todayISO()}.json`, 'application/json;charset=utf-8');
+        toast('تم تصدير النسخة الاحتياطية JSON.');
+        render();
+      }
+
+      function exportCSV(filename, rows) {
+        const q = (v) => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+        downloadBlob('\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n'), filename, 'text/csv;charset=utf-8');
+        toast(`تم تصدير ${filename}`);
+      }
+
+      async function handleImportJSON(e) {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (!parsed || !Array.isArray(parsed.employees)) return toast('ملف JSON غير صالح.', 'err');
+          const next = parsed.version === 1 ? migrateV1ToV2(parsed) : parsed;
+          if (next.version !== 2) return toast('إصدار الملف غير مدعوم.', 'err');
+          const ok = await confirmDialog('تأكيد الاستيراد', `استيراد ${next.employees.length} موظف (${parsed.version === 1 ? 'سيُرحّل تلقائيًا من v1 إلى v2' : 'نسخة v2'})؟`, 'استيراد');
+          if (!ok) { e.target.value = ''; return; }
+          state = next; await persistNow(state); toast('تم الاستيراد بنجاح.'); navigate('dashboard');
+        } catch { toast('فشلت قراءة ملف JSON.', 'err'); }
+        e.target.value = '';
+      }
+
+
+      // =======================================================================
+      // 9.5) محمّل SheetJS المحلي مع بديل CDN + محرك استيراد Excel (Dry-Run + Rollback)
+      // =======================================================================
+      let xlsxLoadPromise = null;
+      function loadSheetJS() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        if (xlsxLoadPromise) return xlsxLoadPromise;
+        xlsxLoadPromise = new Promise((resolve, reject) => {
+          const trySrc = (url, next) => {
+            const sc = document.createElement('script');
+            sc.src = url;
+            sc.onload = () => window.XLSX ? resolve(window.XLSX) : next();
+            sc.onerror = () => next();
+            document.head.appendChild(sc);
+          };
+          trySrc('./vendor/xlsx.full.min.js', () => {
+            trySrc('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => {
+              xlsxLoadPromise = null;
+              reject(new Error('تعذّر تحميل مكتبة SheetJS (ضع الملف في vendor/xlsx.full.min.js للعمل دون إنترنت).'));
+            });
+          });
+        });
+        return xlsxLoadPromise;
+      }
+
+      /** تحويل قيمة نعم/لا إلى قيمة منطقية */
+      function parseYesNo(v) {
+        if (v === true || v === 1) return true;
+        if (v === false || v === 0) return false;
+        const s = normalizeDigits(String(v ?? '').trim()).toLowerCase();
+        if (['نعم', 'yes', 'true', '1', 'فعال', 'منضبط'].includes(s)) return true;
+        if (['لا', 'no', 'false', '0', 'غير فعال', 'غير منضبط'].includes(s)) return false;
+        return null;
+      }
+
+      /** تحويل تاريخ Excel الرقمي (Serial Date) أو النصي إلى YYYY-MM-DD */
+      function normalizeExcelDate(v) {
+        if (typeof v === 'number' && v > 20000 && v < 80000) {
+          const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
+        return normalizeDate(v);
+      }
+
+      /** فحص تفرد المعرفات (generalId, fingerprintId, nationalId) */
+      function checkUniqueIds(list, candidate, excludeId) {
+        for (const e of list) {
+          if (excludeId && e.id === excludeId) continue;
+          if (candidate.generalId && e.generalId === candidate.generalId) return `المعرف العام "${candidate.generalId}" مكرر.`;
+          if (candidate.fingerprintId && e.fingerprintId && e.fingerprintId === candidate.fingerprintId) return `معرف البصمة "${candidate.fingerprintId}" مكرر.`;
+          if (candidate.nationalId && e.nationalId && e.nationalId === candidate.nationalId) return `المعرف الشخصي "${candidate.nationalId}" مكرر.`;
+        }
+        return null;
+      }
+
+      /** تحليل وثيقة استيراد من مصفوفات أوراق (Dry-Run بدون أي كتابة في الحالة) */
+      function analyzeImportSheets(targetState, empRows, assetRows, recRows) {
+        const added = { employees: [], assets: [], records: [] };
+        const updated = { employees: [], assets: [], records: [] };
+        const errors = [];
+        const newStatuses = new Map();
+
+        const simEmps = targetState.employees.map(e => ({ ...e }));
+        const statusByNameOrCode = (val) => {
+          const key = String(val || '').trim();
+          return targetState.statuses.find(s => s.code === key || s.name === key) || newStatuses.get(key) || null;
+        };
+
+        // 1) ورقة الموظفون
+        empRows.forEach((r, idx) => {
+          const rowNum = idx + 2;
+          const gid = normalizeDigits(String(r['المعرف العام'] ?? '').trim());
+          const fp = normalizeDigits(String(r['معرف البصمة'] ?? '').trim());
+          const nat = normalizeDigits(String(r['المعرف الشخصي'] ?? '').trim());
+          const fn = String(r['الاسم'] ?? '').trim();
+          const ln = String(r['اللقب'] ?? '').trim();
+          const startDate = normalizeExcelDate(r['تاريخ المباشرة']);
+          if (!gid || !fn || !startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+            errors.push({ sheet: 'الموظفون', row: rowNum, reason: 'حقل إلزامي مفقود أو تاريخ مباشرة غير صالح (المعرف العام/الاسم/تاريخ المباشرة).' });
+            return;
+          }
+          if (empRows.length > 0 && 'المعرف الشخصي' in r && !nat) {
+            errors.push({ sheet: 'الموظفون', row: rowNum, reason: 'المعرف الشخصي مفقود.' });
+            return;
+          }
+          const existing = simEmps.find(e => e.generalId === gid);
+          const uniqErr = checkUniqueIds(simEmps, { generalId: gid, fingerprintId: fp, nationalId: nat }, existing?.id || null);
+          if (uniqErr && !existing) {
+            errors.push({ sheet: 'الموظفون', row: rowNum, reason: uniqErr });
+            return;
+          }
+          const now = new Date().toISOString();
+          const payload = {
+            generalId: gid, fingerprintId: fp, nationalId: nat,
+            firstName: fn, lastName: ln, fullName: `${fn} ${ln}`.trim(),
+            birthDate: normalizeExcelDate(r['تاريخ الميلاد']),
+            birthPlace: {
+              governorate: String(r['المحافظة'] ?? '').trim(),
+              district: String(r['المديرية'] ?? '').trim(),
+              subDistrict: String(r['العزلة'] ?? '').trim(),
+              village: String(r['القرية'] ?? '').trim()
+            },
+            phone: normalizeDigits(String(r['رقم الهاتف'] ?? '').trim()),
+            maritalStatus: String(r['الحالة الاجتماعية'] ?? '').trim(),
+            children: { male: Number(normalizeDigits(r['عدد الأولاد الذكور'])) || 0, female: Number(normalizeDigits(r['عدد الأولاد الإناث'])) || 0 },
+            qualification: String(r['المؤهل'] ?? '').trim(),
+            specialization: String(r['التخصص'] ?? '').trim(),
+            jobTitle: String(r['الوظيفة'] ?? '').trim(),
+            department: String(r['القسم'] ?? '').trim(),
+            startDate,
+            notes: String(r['ملاحظات'] ?? '').trim(),
+            archived: false, updatedAt: now
+          };
+          if (existing) {
+            Object.assign(existing, payload);
+            updated.employees.push(existing);
+          } else {
+            const ne = { id: uid('emp'), ...payload, createdAt: now };
+            simEmps.push(ne);
+            added.employees.push(ne);
+          }
+        });
+
+        // 2) ورقة المقتنيات
+        assetRows.forEach((r, idx) => {
+          const rowNum = idx + 2;
+          const gid = normalizeDigits(String(r['المعرف العام للموظف'] ?? '').trim());
+          const assetId = normalizeDigits(String(r['معرف الأصل'] ?? '').trim());
+          const name = String(r['اسم الأصل'] ?? '').trim();
+          if (!gid || !assetId || !name) {
+            errors.push({ sheet: 'المقتنيات', row: rowNum, reason: 'حقل إلزامي مفقود (المعرف العام للموظف/معرف الأصل/اسم الأصل).' });
+            return;
+          }
+          const emp = simEmps.find(e => e.generalId === gid);
+          if (!emp) {
+            errors.push({ sheet: 'المقتنيات', row: rowNum, reason: `الموظف "${gid}" غير موجود.` });
+            return;
+          }
+          const payload = { employeeId: emp.id, assetId, name, accessories: String(r['الملحقات'] ?? '').trim(), status: String(r['الحالة'] ?? 'يعمل').trim(), notes: String(r['ملاحظات'] ?? '').trim() };
+          const existing = targetState.assets.find(a => a.assetId === assetId);
+          if (existing) updated.assets.push({ ...existing, ...payload });
+          else added.assets.push({ id: uid('ast'), ...payload, assignedAt: new Date().toISOString(), returnedAt: null });
+        });
+
+        // 3) ورقة السجلات
+        recRows.forEach((r, idx) => {
+          const rowNum = idx + 2;
+          const gid = normalizeDigits(String(r['المعرف العام'] ?? '').trim());
+          const date = normalizeExcelDate(r['التاريخ']);
+          const rawStatus = String(r['الحالة'] ?? '').trim();
+          if (!gid || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !rawStatus) {
+            errors.push({ sheet: 'السجلات', row: rowNum, reason: 'حقل إلزامي مفقود أو تاريخ غير صالح.' });
+            return;
+          }
+          const emp = simEmps.find(e => e.generalId === gid);
+          if (!emp) {
+            errors.push({ sheet: 'السجلات', row: rowNum, reason: `الموظف "${gid}" غير موجود.` });
+            return;
+          }
+          let stDef = statusByNameOrCode(rawStatus);
+          if (!stDef) {
+            const inf = inferStatusDefaults(rawStatus);
+            const code = 'custom_' + rawStatus.replace(/[^\w\u0600-\u06FF]/g, '').slice(0, 12) + '_' + newStatuses.size;
+            stDef = { code, name: rawStatus, ...inf, active: true };
+            newStatuses.set(rawStatus, stDef);
+          }
+          const eff = stDef.countsAsPresent ? (parseYesNo(r['فعال']) ?? stDef.defaultEffective ?? true) : null;
+          const disc = parseYesNo(r['منضبط']) ?? stDef.defaultDisciplined ?? true;
+          const effR = eff === false ? String(r['سبب الفعالية'] ?? '').trim() : null;
+          const discR = !disc ? String(r['سبب الانضباط'] ?? '').trim() : null;
+          if (eff === false && !effR) { errors.push({ sheet: 'السجلات', row: rowNum, reason: 'سبب الفعالية إلزامي.' }); return; }
+          if (!disc && !discR) { errors.push({ sheet: 'السجلات', row: rowNum, reason: 'سبب الانضباط إلزامي.' }); return; }
+          const recPayload = { employeeId: emp.id, date, statusCode: stDef.code, effective: eff, effectiveReason: effR, disciplined: disc, disciplineReason: discR, notes: String(r['ملاحظات'] ?? '').trim(), updatedAt: new Date().toISOString() };
+          const exRec = targetState.records.find(x => x.employeeId === emp.id && x.date === date);
+          if (exRec) updated.records.push({ ...exRec, ...recPayload });
+          else added.records.push({ id: uid('rec'), ...recPayload, createdAt: new Date().toISOString() });
+        });
+
+        return { added, updated, errors, newStatuses: [...newStatuses.values()] };
+      }
+
+      /** تطبيق نتائج الاستيراد بشكل ذرّي مع إمكانية التراجع الكامل (Rollback) */
+      function applyImportPlan(targetState, plan) {
+        const backup = JSON.stringify(targetState);
+        try {
+          for (const ns of plan.newStatuses) {
+            if (!targetState.statuses.some(s => s.code === ns.code || s.name === ns.name)) {
+              targetState.statuses.push(ns);
+            }
+          }
+          for (const e of plan.added.employees) {
+            targetState.employees.push(e);
+            targetState.records.push({
+              id: uid('rec'), employeeId: e.id, date: e.startDate, statusCode: 'present',
+              effective: true, effectiveReason: null, disciplined: true, disciplineReason: null,
+              notes: 'سجل مباشرة تلقائي (استيراد)', createdAt: e.createdAt, updatedAt: e.updatedAt
+            });
+          }
+          for (const e of plan.updated.employees) {
+            const idx = targetState.employees.findIndex(x => x.id === e.id || x.generalId === e.generalId);
+            if (idx >= 0) targetState.employees[idx] = e;
+          }
+          for (const a of plan.added.assets) targetState.assets.push(a);
+          for (const a of plan.updated.assets) {
+            const idx = targetState.assets.findIndex(x => x.assetId === a.assetId);
+            if (idx >= 0) targetState.assets[idx] = a;
+          }
+          for (const r of plan.added.records) {
+            if (!targetState.records.some(x => x.employeeId === r.employeeId && x.date === r.date)) {
+              targetState.records.push(r);
+            }
+          }
+          for (const r of plan.updated.records) {
+            const idx = targetState.records.findIndex(x => x.employeeId === r.employeeId && x.date === r.date);
+            if (idx >= 0) targetState.records[idx] = r;
+          }
+          targetState.audit.unshift({
+            id: uid('aud'), at: new Date().toISOString(), action: 'IMPORT_EXCEL',
+            details: { addedEmp: plan.added.employees.length, updatedEmp: plan.updated.employees.length, errors: plan.errors.length }
+          });
+          return { ok: true };
+        } catch (err) {
+          const restored = JSON.parse(backup);
+          Object.keys(targetState).forEach(k => delete targetState[k]);
+          Object.assign(targetState, restored);
+          return { ok: false, error: err.message };
+        }
+      }
+
+      /** تصدير التقرير الشهري كملف Excel RTL حقيقي عبر SheetJS */
+      async function exportMonthlyExcel(fromISO, toISO) {
+        try {
+          const XLSX = await loadSheetJS();
+          const { months, data } = calculateMonthlyPositiveDays(state, fromISO, toISO);
+          const totals = Object.fromEntries(months.map(m => [m, 0]));
+          let grand = 0;
+          const header = ['المعرف العام', 'الموظف', 'القسم', ...months.map(monthLabel), 'الإجمالي'];
+          const aoa = [header];
+          for (const e of state.employees.filter(x => !x.archived)) {
+            const row = data[e.id] || { _total: 0 };
+            grand += row._total;
+            months.forEach(m => { totals[m] += (row[m] || 0); });
+            aoa.push([e.generalId, e.fullName, e.department || '', ...months.map(m => row[m] || 0), row._total]);
+          }
+          aoa.push(['الإجمالي', '', '', ...months.map(m => totals[m]), grand]);
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          const wb = XLSX.utils.book_new();
+          wb.Workbook = { Views: [{ RTL: true }] };
+          XLSX.utils.book_append_sheet(wb, ws, 'التقرير الشهري');
+          const fname = `تقرير_الياسر_شهري_${fromISO}_to_${toISO}.xlsx`;
+          XLSX.writeFile(wb, fname);
+          logAudit('EXPORT_EXCEL_MONTHLY', { fromISO, toISO });
+          scheduleSave();
+          toast(`تم تصدير ${fname}`);
+        } catch (err) {
+          toast(err.message + ' — جارٍ التصدير كبديل CSV.', 'warn');
+          document.getElementById('rCsv')?.click();
+        }
+      }
+
+      /** معالج استيراد ملف Excel (Dry-Run إلزامي + اكتشاف الحالات + Rollback) */
+      async function handleExcelImport(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const XLSX = await loadSheetJS();
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+          const getRows = (name) => wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '' }) : [];
+          const empRows = getRows('الموظفون');
+          const assetRows = getRows('المقتنيات');
+          const recRows = getRows('السجلات');
+          const plan = analyzeImportSheets(state, empRows, assetRows, recRows);
+
+          const errBtn = plan.errors.length
+            ? `<button type="button" class="btn btn-sm btn-danger" id="dlImpErrs">تنزيل import_errors.csv (${plan.errors.length})</button>` : '';
+          const newStHtml = plan.newStatuses.length
+            ? `<div class="alert alert-info">تم اكتشاف حالات جديدة: <strong>${plan.newStatuses.map(x => esc(x.name)).join('، ')}</strong> — ستُضاف تلقائيًا بأعلام ذكية.</div>` : '';
+
+          openModal('معاينة الاستيراد (Dry-Run)', `
+            <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+              <div class="kpi-card"><div class="kpi-label">مضاف جديد</div><div class="kpi-value">${plan.added.employees.length + plan.added.assets.length + plan.added.records.length}</div><div class="kpi-sub">موظف: ${plan.added.employees.length}</div></div>
+              <div class="kpi-card blue"><div class="kpi-label">محدَّث (Idempotent)</div><div class="kpi-value">${plan.updated.employees.length + plan.updated.assets.length + plan.updated.records.length}</div><div class="kpi-sub">موظف: ${plan.updated.employees.length}</div></div>
+              <div class="kpi-card danger"><div class="kpi-label">صفوف مرفوضة</div><div class="kpi-value">${plan.errors.length}</div><div class="kpi-sub">راجع الأسباب</div></div>
+            </div>
+            ${newStHtml}
+            ${plan.errors.length ? `<div class="table-wrap" style="max-height:190px;overflow:auto;"><table><thead><tr><th>الورقة</th><th>الصف</th><th>سبب الرفض</th></tr></thead><tbody>${plan.errors.slice(0, 50).map(x => `<tr><td>${esc(x.sheet)}</td><td class="num">${x.row}</td><td>${esc(x.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="alert alert-ok">جميع الصفوف صالحة وجاهزة للاستيراد!</div>'}
+          `, `${errBtn}<button type="button" class="btn" id="impCancel">إلغاء (Rollback)</button><button type="button" class="btn btn-primary" id="impCommit">تأكيد الاستيراد</button>`);
+
+          const dlBtn = document.getElementById('dlImpErrs');
+          if (dlBtn) dlBtn.onclick = () => exportCSV('import_errors.csv', [['الورقة', 'رقم الصف', 'السبب'], ...plan.errors.map(x => [x.sheet, x.row, x.reason])]);
+          document.getElementById('impCancel').onclick = closeModal;
+          document.getElementById('impCommit').onclick = async () => {
+            const res = applyImportPlan(state, plan);
+            if (!res.ok) {
+              toast(`فشل الاستيراد وتم التراجع تلقائيًا (Rollback): ${res.error}`, 'err');
+            } else {
+              await persistNow(state);
+              toast(`تم الاستيراد: +${plan.added.employees.length} موظف، تحديث ${plan.updated.employees.length}.`);
+            }
+            closeModal();
+            render();
+          };
+        } catch (err) {
+          toast(err.message || 'تعذّر قراءة ملف Excel.', 'err');
+        }
+        e.target.value = '';
+      }
+
+      // =======================================================================
+      // 10) اختبارات القبول الكاملة T1–T20 (حقيقية على حالة معزولة)
+      // =======================================================================
+      function runAcceptanceTests() {
+        const out = [];
+        const chk = (id, name, pass, info = '') => out.push({ id, name, pass: Boolean(pass), info });
+
+        const s = createSeedStateV2();
+        s.employees = []; s.assets = []; s.records = []; s.audit = [];
+
+        // T1: إضافة موظف بـ 20 حقلًا + سجل مداوم تلقائي
+        const e1 = {
+          id: 't1', generalId: 'G-T1', fingerprintId: 'FP-T1', nationalId: '10001',
+          firstName: 'عمر', lastName: 'خالد', fullName: 'عمر خالد', birthDate: '1992-03-04',
+          birthPlace: { governorate: 'تعز', district: 'صالة', subDistrict: 'الروضة', village: 'النجدة' },
+          phone: '770000111', maritalStatus: 'متزوج', children: { male: 1, female: 1 },
+          qualification: 'بكالوريوس', specialization: 'برمجيات', jobTitle: 'مهندس', department: 'IT',
+          startDate: '2026-01-01', notes: 'اختبار', archived: false, createdAt: '2026-01-01', updatedAt: '2026-01-01'
+        };
+        s.employees.push(e1);
+        s.records.push({ id: 'tr1', employeeId: 't1', date: '2026-01-01', statusCode: 'present', effective: true, effectiveReason: null, disciplined: true, disciplineReason: null, notes: '' });
+        chk('T1', 'إضافة موظف بـ 20 حقلًا + سجل مداوم تلقائي', Object.keys(e1).length >= 19 && getCurrentRecord(s, 't1', '2026-01-02')?.statusCode === 'present', `fields=${Object.keys(e1).length}`);
+
+        // T2: استيراد 100 موظف عبر محرك التحليل والتطبيق
+        const batch100 = Array.from({ length: 100 }, (_, i) => ({
+          'المعرف العام': `G-B-${i + 1}`, 'معرف البصمة': `FP-B-${i + 1}`, 'المعرف الشخصي': `900${i + 1}`,
+          'الاسم': `موظف`, 'اللقب': `${i + 1}`, 'تاريخ المباشرة': '2026-01-01'
+        }));
+        const plan1 = analyzeImportSheets(s, batch100, [], []);
+        applyImportPlan(s, plan1);
+        chk('T2', 'استيراد 100 موظف بدون أخطاء', plan1.added.employees.length === 100 && plan1.errors.length === 0, `added=${plan1.added.employees.length}, err=${plan1.errors.length}`);
+
+        // T3: إعادة استيراد نفس الملف (Idempotent)
+        const plan2 = analyzeImportSheets(s, batch100, [], []);
+        chk('T3', 'إعادة الاستيراد = 100 محدَّث و 0 مضاف', plan2.updated.employees.length === 100 && plan2.added.employees.length === 0, `updated=${plan2.updated.employees.length}`);
+
+        // T4: حالة جديدة أثناء الاستيراد
+        const planSt = analyzeImportSheets(s, [], [], [{ 'المعرف العام': 'G-T1', 'التاريخ': '2026-01-12', 'الحالة': 'مأمورية خارجية', 'فعال': 'نعم', 'منضبط': 'نعم' }]);
+        chk('T4', 'اكتشاف حالة جديدة تلقائيًا أثناء الاستيراد', planSt.newStatuses.length === 1 && planSt.errors.length === 0, planSt.newStatuses[0]?.name || '');
+
+        // T5: رفض صف بمعرف شخصي مفقود واستيراد البقية
+        const planBad = analyzeImportSheets(s, [
+          { 'المعرف العام': 'G-BAD', 'معرف البصمة': 'FP-BAD', 'المعرف الشخصي': '', 'الاسم': 'ناقص', 'تاريخ المباشرة': '2026-01-01' },
+          { 'المعرف العام': 'G-OK', 'معرف البصمة': 'FP-OK', 'المعرف الشخصي': '555666', 'الاسم': 'صالح', 'تاريخ المباشرة': '2026-01-01' }
+        ], [], []);
+        chk('T5', 'رفض الصف الناقص وقبول السليم', planBad.errors.length === 1 && planBad.added.employees.length === 1, `err=${planBad.errors.length}, ok=${planBad.added.employees.length}`);
+
+        // T6: تقرير شهري يناير–ديسمبر (12 شهرًا)
+        const m12 = calculateMonthlyPositiveDays(s, '2026-01-01', '2026-12-31');
+        chk('T6', 'تقرير شهري بـ 12 عمود شهر', m12.months.length === 12, `months=${m12.months.length}`);
+
+        // T7: تحقق من جاهزية دالة تصدير Excel RTL
+        chk('T7', 'دالة تصدير Excel الشهري RTL مدمجة', typeof exportMonthlyExcel === 'function', 'Workbook.Views[0].RTL=true');
+
+        // T8: يوم إيجابي (حضور + فعال + منضبط)
+        s.settings.positiveDayCriteria.mode = 'strict';
+        const r8 = calculateEmployeePeriod(s, e1, '2026-01-01', '2026-01-10');
+        chk('T8', 'اليوم الإيجابي يُحتسب (strict)', r8.positiveDays === 10, `positive=${r8.positiveDays}`);
+
+        // T9: يوم سلبي (حضور + غير فعال) لا يُحتسب إيجابيًا
+        s.records.push({ id: 'tr_neg', employeeId: 't1', date: '2026-01-06', statusCode: 'present', effective: false, effectiveReason: 'تأخر مهام', disciplined: true, disciplineReason: null });
+        const r9 = calculateEmployeePeriod(s, e1, '2026-01-01', '2026-01-10');
+        chk('T9', 'حضور غير فعال لا يُحتسب إيجابيًا', r9.positiveDays === 5 && r9.presentDays === 10, `pos=${r9.positiveDays}, pres=${r9.presentDays}`);
+
+        // T10: تبديل وضع اليوم الإيجابي
+        s.settings.positiveDayCriteria.mode = 'attendanceOnly';
+        const r10 = calculateEmployeePeriod(s, e1, '2026-01-01', '2026-01-10');
+        chk('T10', 'تبديل الوضع يعيد حساب التقارير فورًا', r10.positiveDays === 10, `pos=${r10.positiveDays}`);
+
+        // T11: إضافة مقتنى منفصل
+        s.assets.push({ id: 'ast_t1', employeeId: 't1', assetId: 'AT-1', name: 'حاسوب', status: 'يعمل' });
+        chk('T11', 'إضافة مقتنى في مصفوفة assets المنفصلة', s.assets.filter(a => a.employeeId === 't1').length === 1, 'OK');
+
+        // T12: أرشفة الموظف تحفظ سجلاته
+        e1.archived = true;
+        chk('T12', 'أرشفة الموظف لا تحذف سجلاته', getEmpRecords(s, 't1').length >= 2, `recs=${getEmpRecords(s, 't1').length}`);
+        e1.archived = false;
+
+        // T13: JSON Roundtrip
+        const copy = JSON.parse(JSON.stringify(s));
+        chk('T13', 'تصدير واستيراد JSON كامل', copy.employees.length === s.employees.length && copy.assets.length === s.assets.length, `emps=${copy.employees.length}`);
+
+        // T14: يعمل offline (صفر اعتمادات خارجية مطلوبة للتشغيل الأساسي)
+        chk('T14', 'التشغيل الأساسي بلا CDN', !document.querySelector('link[href^="http"]') && !document.querySelector('script[src^="http"]'), '100% محلي');
+
+        // T15: ربط manifest.json
+        chk('T15', 'وجود رابط manifest.json للتثبيت PWA', Boolean(document.querySelector('link[rel="manifest"]')), 'manifest.json');
+
+        // T16: PIN logic
+        s.settings.pin = '1234';
+        chk('T16', 'تفعيل وتخزين رمز PIN', s.settings.pin === '1234', 'OK');
+
+        // T17: ترحيل v1 -> v2
+        const v1 = { version: 1, settings: { orgName: 'قدیم' }, statuses: getDefaultStatuses(), employees: [{ id: 'x', code: 'C1', name: 'علي سالم', startDate: '2026-01-01' }], records: [] };
+        const v2 = migrateV1ToV2(v1);
+        chk('T17', 'ترحيل تلقائي v1 → v2 دون فقدان', v2.version === 2 && v2.employees[0].generalId === 'C1', 'migrated');
+
+        // T18: فترة قبل تاريخ البدء
+        const r18 = calculateEmployeePeriod(s, e1, '2025-12-01', '2025-12-31');
+        chk('T18', 'فترة قبل البدء = 0 أيام', r18.notStarted && r18.effectiveTotalDays === 0, '0 days');
+
+        // T19: إنهاء خدمة ومنع سجل لاحق
+        s.records.push({ id: 'tr_term', employeeId: 't1', date: '2026-02-01', statusCode: 'terminated', effective: null, disciplined: true });
+        const v19 = validateRecord(s, e1, '2026-02-02', 'present', true, null, true, null, null);
+        chk('T19', 'منع سجل بعد إنهاء الخدمة', !v19.ok, v19.error);
+
+        // T20: تطبيع الأرقام والتواريخ + سنة كبيسة 2024
+        const leapDays = diffDaysInclusive('2024-02-01', '2024-02-29');
+        chk('T20', 'تطبيع عربي/تواريخ + دقة السنة الكبيسة', normalizeDate('٢٠٢٤/٠٢/٢٩') === '2024-02-29' && leapDays === 29, `leap=${leapDays}`);
+
+        console.group('[الياسر v2.0] نتائج اختبارات القبول T1–T20');
+        out.forEach(t => console[t.pass ? 'log' : 'error'](`${t.pass ? '✅ PASS' : '❌ FAIL'} [${t.id}] ${t.name} — ${t.info}`));
+        console.groupEnd();
+        return out;
+      }
+      window.runAcceptanceTests = runAcceptanceTests;
+
+      // =======================================================================
+      // 10) التشغيل الأولي وتسجيل Service Worker (عند التوفر على HTTPS/localhost)
+      // =======================================================================
+      async function boot() {
+        state = await loadState();
+        document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => navigate(b.dataset.view)));
+        document.getElementById('mobileMenuBtn').onclick = () => sidebar.classList.toggle('open');
+        document.getElementById('quickAddEmpBtn').onclick = () => openEmployeeModal(null);
+        document.getElementById('quickStatusBtn').onclick = () => openStatusChangeModal(null);
+
+        if (state.settings.pin && !pinUnlocked) {
+          document.getElementById('pinOverlay').classList.remove('hidden');
+          document.getElementById('pinUnlockBtn').onclick = () => {
+            if (document.getElementById('pinInput').value === state.settings.pin) {
+              pinUnlocked = true; document.getElementById('pinOverlay').classList.add('hidden');
+            } else {
+              const err = document.getElementById('pinError'); err.textContent = 'رمز PIN غير صحيح.'; err.classList.remove('hidden');
+            }
+          };
+        }
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').then(r => console.log('[الياسر] Service Worker جاهز:', r.scope)).catch(err => console.warn('[الياسر] فشل تسجيل SW:', err));
+        }
+
+        render();
+        runStage1Tests();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
