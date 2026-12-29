@@ -8,7 +8,6 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './vendor/xlsx.full.min.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
